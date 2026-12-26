@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ماتریکس محاسبات تعهدی - نسخه مهندسی‌شده</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            DEFAULT: '#04060f',
+                            card: 'rgba(7, 11, 22, 0.80)',
+                            border: 'rgba(255, 255, 255, 0.06)'
+                        },
+                        cyberGreen: {
+                            DEFAULT: '#00E676',
+                            glow: 'rgba(0, 230, 118, 0.14)'
+                        },
+                        cyberRed: {
+                            DEFAULT: '#FF1744',
+                            glow: 'rgba(255, 23, 68, 0.14)'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Fonts: Vazirmatn & Great Vibes for Amir Sanaye Signature -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           Design Tokens & Theme System (Dark Obsidian / Clean Light)
+           ========================================================= */
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #0b1326 0%, #03050c 60%, #010206 100%);
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+            --card-bg: rgba(8, 13, 27, 0.78);
+            --card-hover: rgba(14, 22, 44, 0.88);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --card-border-strong: rgba(255, 255, 255, 0.12);
+            --input-bg: #050914;
+            --input-text: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.65);
+            --badge-bg: rgba(255, 255, 255, 0.035);
+            --pill-bg: rgba(15, 23, 42, 0.85);
+            --pill-active-bg: #111c36;
+            --pill-active-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+            --divider: rgba(255, 255, 255, 0.06);
+            --scroll-track: #02040a;
+            --scroll-thumb: #1e293b;
+        }
+
+        body.light-theme {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #f8fafc 0%, #e2e8f0 70%, #cbd5e1 100%);
+            --text-main: #0f172a;
+            --text-secondary: #1e293b;
+            --text-muted: #475569;
+            --text-subtle: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --card-hover: rgba(255, 255, 255, 0.99);
+            --card-border: rgba(15, 23, 42, 0.10);
+            --card-border-strong: rgba(15, 23, 42, 0.18);
+            --input-bg: #f8fafc;
+            --input-text: #0f172a;
+            --shadow: rgba(15, 23, 42, 0.08);
+            --badge-bg: rgba(15, 23, 42, 0.045);
+            --pill-bg: rgba(226, 232, 240, 0.85);
+            --pill-active-bg: #ffffff;
+            --pill-active-shadow: 0 2px 10px rgba(15, 23, 42, 0.10);
+            --divider: rgba(15, 23, 42, 0.09);
+            --scroll-track: #e2e8f0;
+            --scroll-thumb: #94a3b8;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Consistent Theme Text Helpers */
+        .t-main { color: var(--text-main); }
+        .t-sec { color: var(--text-secondary); }
+        .t-muted { color: var(--text-muted); }
+        .t-subtle { color: var(--text-subtle); }
+        .b-div { border-color: var(--divider); }
+
+        .light-theme .title-gradient {
+            background-image: linear-gradient(to left, #0f172a, #1d4ed8, #0f766e);
+        }
+
+        /* Numeric Tabular Alignment & LTR Signs */
+        .num-ltr {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-variant-numeric: tabular-nums;
+            display: inline-block;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+
+        /* Glass Panels & Subtle Category Accents */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 14px 40px 0 var(--shadow);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        .var-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .var-card:hover {
+            background: var(--card-hover);
+            border-color: var(--card-border-strong);
+            transform: translateY(-1px);
+        }
+        .var-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            opacity: 0.55;
+            transition: opacity 0.2s ease;
+        }
+        .var-card:hover::before { opacity: 1; }
+        .cat-meta::before { background: linear-gradient(180deg, #3b82f6, #6366f1); }
+        .cat-price::before { background: linear-gradient(180deg, #10b981, #f59e0b); }
+        .cat-capital::before { background: linear-gradient(180deg, #06b6d4, #8b5cf6); }
+
+        /* Surface Controls */
+        .surface-input {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-color: var(--card-border-strong);
+        }
+        .surface-badge {
+            background-color: var(--badge-bg);
+            border-color: var(--card-border);
+        }
+        .pill-group {
+            background-color: var(--pill-bg);
+            border-color: var(--card-border);
+        }
+        .pill-btn-active {
+            background-color: var(--pill-active-bg);
+            box-shadow: var(--pill-active-shadow);
+        }
+
+        /* Profit / Loss Breathing Auras */
+        @keyframes breathingGreen {
+            0%, 100% { box-shadow: 0 12px 35px rgba(0, 230, 118, 0.05); border-color: rgba(0, 230, 118, 0.18); }
+            50% { box-shadow: 0 16px 42px rgba(0, 230, 118, 0.18); border-color: rgba(0, 230, 118, 0.36); }
+        }
+        @keyframes breathingRed {
+            0%, 100% { box-shadow: 0 12px 35px rgba(255, 23, 68, 0.05); border-color: rgba(255, 23, 68, 0.18); }
+            50% { box-shadow: 0 16px 42px rgba(255, 23, 68, 0.18); border-color: rgba(255, 23, 68, 0.36); }
+        }
+        .aura-profit { animation: breathingGreen 4s infinite ease-in-out; }
+        .aura-loss { animation: breathingRed 4s infinite ease-in-out; }
+
+        .signature-font {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Gradient Range Slider */
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg, #FF1744 0%, #3b82f6 50%, #00E676 100%);
+            border-radius: 999px;
+            height: 6px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.85);
+            cursor: pointer;
+            margin-top: -6px;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Toast Notification Animation */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter {
+            animation: toastIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 selection:bg-blue-600 selection:text-white relative">
+
+    <!-- Toast Notification Container (No alert/confirm) -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Dashboard Container -->
+    <div id="mainDashboardContainer" class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Header HUD -->
+        <header class="flex flex-col md:flex-row justify-between items-center gap-4 pb-4 border-b b-div">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-emerald-500 flex items-center justify-center shadow-xl shadow-blue-950/40">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-black tracking-tight title-gradient bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                            ماتریکس محاسبات تعهدی
+                        </h1>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-500/15 text-blue-400 border border-blue-500/25">v2.5 تراز بیت‌پین</span>
+                    </div>
+                    <p class="text-xs t-muted font-medium mt-0.5">
+                        موتور محاسباتی همگام با دانا • فرمت هزارگان زنده • محاسبه دقیق سیکل ۴ ساعته و نسبت تعهد
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Theme Toggle -->
+                <div class="flex items-center gap-1 border rounded-xl p-1 pill-group">
+                    <button id="themeDarkBtn" type="button" onclick="App.setTheme('dark')" class="px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1">
+                        🌙 شب
+                    </button>
+                    <button id="themeLightBtn" type="button" onclick="App.setTheme('light')" class="px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1">
+                        ☀️ روز
+                    </button>
+                </div>
+
+                <!-- Order Type -->
+                <div class="border rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs surface-badge">
+                    <span class="t-subtle font-bold">نوع خروج:</span>
+                    <select id="orderType" class="bg-transparent font-black text-blue-400 focus:outline-none cursor-pointer" onchange="App.updateField('orderType', this.value)">
+                        <option value="Limit" class="surface-input">تعیین قیمت (Limit)</option>
+                        <option value="Market" class="surface-input">فوری بازار (Market)</option>
+                    </select>
+                </div>
+
+                <!-- Precision Status -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs surface-badge">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#00E676]"></span>
+                    <span class="t-sec font-bold">موتور دقیق + هزارگان فعال</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Alerts Stack (Dana Errors & Smart Detections) -->
+        <div id="alertsStack" class="space-y-2.5">
+            <!-- Dana Technical Exception Alert -->
+            <div id="danaErrorContainer" class="hidden transition-all duration-300">
+                <div class="p-4 rounded-xl border border-rose-500/25 bg-rose-500/10 flex items-start gap-3">
+                    <div class="p-2 rounded-lg bg-rose-500/15 text-rose-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-rose-400 font-bold text-sm">ردیابی استثنا و شکست پوزیشن در دانا</h4>
+                        <p id="danaErrorText" class="text-xs text-rose-300 mt-1 leading-relaxed"></p>
+                    </div>
+                    <button type="button" onclick="App.dismissDanaError()" class="text-rose-400 hover:text-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 transition-colors">تایید</button>
+                </div>
+            </div>
+
+            <!-- Smart Position Detection Strip (Added Collateral / Partial Fill / Partial Close / Renewal Mismatch) -->
+            <div id="smartBadgesBar" class="hidden flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Upper Desk: Parser & AI / Audit Context -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Fuzzy Parser Shell -->
+            <div class="lg:col-span-2 glass-panel p-5 rounded-2xl relative group">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <h3 class="text-xs font-black t-muted uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16a5 5 0 01-.916-9.916 5.002 5.002 0 019.832 0A5.002 5.002 0 0116 16m-7 3l3-3m0 0l3 3m-3-3v12"></path>
+                        </svg>
+                        اسکنر هوشمند متن دانا (هدر + جدول سفارش‌ها و کارمزدها)
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button id="restoreDanaBtn" type="button" onclick="App.restoreDanaSnapshot()" class="hidden text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-1 px-3 py-1.5 rounded-xl border border-blue-500/25 bg-blue-500/10 transition-all font-bold">
+                            ↺ بازگردانی به دانا
+                        </button>
+                        <button type="button" onclick="App.clearAll()" class="text-[11px] t-muted hover:text-rose-400 flex items-center gap-1 px-3 py-1.5 rounded-xl border surface-badge transition-all font-bold">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                            شستشوی کامل فیلدها
+                        </button>
+                    </div>
+                </div>
+                <textarea id="rawTextarea"
+                          placeholder="متن کامل کپی‌شده از صفحه موقعیت در داشبورد دانا (شامل اطلاعات مالی، جدول سفارش‌ها و جدول کارمزدها) را اینجا پیست کنید..."
+                          class="w-full h-32 border rounded-xl p-3.5 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all resize-none surface-input leading-relaxed"
+                          oninput="App.handleRawInput()"></textarea>
+            </div>
+
+            <!-- AI Context & Enhanced Discrepancy Audit Desk -->
+            <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-28 h-28 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-black t-muted uppercase tracking-wider flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                            خروجی کانتکست و ممیزی دانا
+                        </h3>
+                        <button type="button" onclick="App.copyPersianReport()" class="px-2 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 transition-all text-[10px] font-bold">
+                            📋 کپی گزارش فارسی
+                        </button>
+                    </div>
+                    <div class="border rounded-xl p-2.5 flex items-center justify-between gap-2 surface-input mb-3">
+                        <span id="aiContextString" class="text-[10px] font-mono text-purple-400 select-all truncate num-ltr">ID:--|Mkt:--|Side:--</span>
+                        <button id="copyContextBtn" type="button" onclick="App.copyAiContext()" class="shrink-0 px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-400 transition-all text-[11px] font-bold">
+                            کپی کانتکست
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Discrepancy Tracker Panel -->
+                <div class="space-y-2 border-t b-div pt-2.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <div class="flex items-center gap-1.5">
+                            <span class="t-subtle font-bold">ردیاب مغایرت دانا:</span>
+                            <button id="discrepancyToggleBtn" type="button" onclick="App.toggleDiscrepancyTracker()" class="text-[10px] font-bold px-2 py-0.5 rounded-lg border transition-all">
+                                🟢 روشن
+                            </button>
+                        </div>
+                        <span id="discrepancyBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold border surface-badge t-subtle">فاقد گزارش دانا</span>
+                    </div>
+                    <!-- Detailed Dana Audit Line -->
+                    <div id="discrepancyDetails" class="hidden text-[10px] rounded-lg p-2 border surface-badge space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="t-subtle">سود/زیان گزارش دانا:</span>
+                            <span id="auditDanaPnl" class="font-bold num-ltr t-sec">--</span>
+                        </div>
+                        <div id="auditFeesRow" class="hidden flex justify-between items-center">
+                            <span class="t-subtle">اختلاف جمع کارمزد با دانا:</span>
+                            <span id="auditFeesDiff" class="font-bold num-ltr t-sec">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Floating System Control HUD Bar -->
+        <div class="sticky top-3 z-40 glass-panel p-3 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-3 border shadow-2xl">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+                <span class="text-xs font-black t-sec">مرکز کنترل و کالیبراسیون شناور ماتریکس</span>
+                <span id="autoSyncGlobalPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/25">
+                    🔗 همگام‌سازی G×L فعال
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- ROE Base Toggle -->
+                <div class="flex rounded-xl p-0.5 border pill-group">
+                    <button id="roeBaseG" type="button" onclick="App.setRoeBase('collateral')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all">کل ضمانت (G)</button>
+                    <button id="roeBaseV" type="button" onclick="App.setRoeBase('volume')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all">کل حجم ورود (V)</button>
+                </div>
+                <!-- Fee Treatment Toggle -->
+                <div class="flex rounded-xl p-0.5 border pill-group">
+                    <button id="feeTreatmentNet" type="button" onclick="App.setFeeTreatment('net')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all">دریافتی خالص (با کارمزدها)</button>
+                    <button id="feeTreatmentGross" type="button" onclick="App.setFeeTreatment('gross')" class="px-3 py-1.5 rounded-lg text-xs font-black transition-all">تغییرات ناخالص (بدون کارمزد)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Adjustable Smart Variables Grid -->
+        <div>
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                <h2 class="text-xs font-black t-muted uppercase tracking-widest flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded bg-blue-500"></span>
+                    ماتریکس فیلدهای هوشمند تعهدی (کلیک برای ویرایش با ممیز هزارگان زنده)
+                </h2>
+                <div class="flex items-center gap-3 text-[10px] t-subtle font-bold">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>هویت و زمان</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>قیمت‌ها</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>سرمایه و اهرم</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3" id="variablesGrid">
+
+                <!-- 1. Position ID -->
+                <div class="glass-panel var-card cat-meta p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('id')">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold">آیدی موقعیت</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1">
+                        <span id="view-id" class="text-xs font-black t-main num-ltr">--</span>
+                        <input id="edit-id" type="text" dir="ltr" class="hidden w-full border border-blue-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('id')" onkeydown="App.handleEditKey(event, 'id')">
+                    </div>
+                </div>
+
+                <!-- 2. Market -->
+                <div class="glass-panel var-card cat-meta p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('market')">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold">جفت‌ارز معامله</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1">
+                        <span id="view-market" class="text-xs font-black t-main num-ltr">--</span>
+                        <input id="edit-market" type="text" dir="ltr" placeholder="BTC/IRT" class="hidden w-full border border-blue-500 rounded px-2 py-0.5 text-xs font-bold surface-input uppercase" onblur="App.deactivateEdit('market')" onkeydown="App.handleEditKey(event, 'market')">
+                    </div>
+                </div>
+
+                <!-- 3. Entry Time -->
+                <div class="glass-panel var-card cat-meta p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('entryTimeStr')">
+                    <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-blue-400">زمان ورود</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1">
+                        <span id="view-entryTimeStr" class="text-[11px] font-black t-main num-ltr">--</span>
+                        <input id="edit-entryTimeStr" type="text" dir="ltr" placeholder="1405/10/01 - 16:04" class="hidden w-full border border-blue-500 rounded px-1.5 py-0.5 text-[11px] font-bold surface-input" onblur="App.deactivateEdit('entryTimeStr')" onkeydown="App.handleEditKey(event, 'entryTimeStr')">
+                    </div>
+                </div>
+
+                <!-- 4. Leverage -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('leverage')">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold text-cyan-400">اهرم (L)</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-leverage" class="text-xs font-black t-main num-ltr">--</span>
+                        <span id="effectiveLevHint" class="text-[9px] t-subtle font-bold mt-0.5 hidden"></span>
+                        <input id="edit-leverage" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-cyan-500 rounded px-1.5 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('leverage')" onkeydown="App.handleEditKey(event, 'leverage')">
+                    </div>
+                </div>
+
+                <!-- 5. Exit Time -->
+                <div class="glass-panel var-card cat-meta p-3 rounded-xl cursor-pointer group flex flex-col justify-between relative" onclick="App.activateEdit('exitTimeStr')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-amber-400">زمان خروج</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="App.fillCurrentPcTime(event)" title="ثبت زمان فعلی سیستم (شمسی)" class="text-[11px] hover:scale-110 transition-transform bg-amber-500/15 px-1.5 py-0.5 rounded text-amber-400 border border-amber-500/25">⏰</button>
+                            <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                        </div>
+                    </div>
+                    <div class="mt-1">
+                        <span id="view-exitTimeStr" class="text-[11px] font-black t-main num-ltr">--</span>
+                        <input id="edit-exitTimeStr" type="text" dir="ltr" placeholder="1405/10/01 - 23:24" class="hidden w-full border border-blue-500 rounded px-1.5 py-0.5 text-[11px] font-bold surface-input" onblur="App.deactivateEdit('exitTimeStr')" onkeydown="App.handleEditKey(event, 'exitTimeStr')">
+                    </div>
+                </div>
+
+                <!-- 6. 4-Hour Cycles -->
+                <div class="glass-panel var-card cat-meta p-3 rounded-xl cursor-pointer group flex flex-col justify-between" onclick="App.activateEdit('cycles4h')">
+                    <div class="flex justify-between items-center t-subtle">
+                        <span class="text-[10px] font-bold">سیکلهای ۴ ساعته</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-cycles4h" class="text-xs font-black t-main">--</span>
+                        <span id="durationHint" class="text-[9px] t-subtle font-bold mt-0.5">--</span>
+                        <input id="edit-cycles4h" type="text" inputmode="numeric" dir="ltr" data-num-input="int" class="hidden w-full border border-blue-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('cycles4h')" onkeydown="App.handleEditKey(event, 'cycles4h')">
+                    </div>
+                </div>
+
+                <!-- 7. Credit Percent Filled -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('percentFilled')">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold">درصد پرشدگی (%)</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-percentFilled" class="text-xs font-black text-blue-400 num-ltr">100%</span>
+                        <span id="fillSourceHint" class="text-[9px] t-subtle font-bold mt-0.5 hidden"></span>
+                        <input id="edit-percentFilled" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-blue-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('percentFilled')" onkeydown="App.handleEditKey(event, 'percentFilled')">
+                    </div>
+                </div>
+
+                <!-- 8. Entry Price -->
+                <div class="glass-panel var-card cat-price p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('entryPrice')">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold">قیمت ورود</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1">
+                        <span id="view-entryPrice" class="text-xs font-black t-main num-ltr">--</span>
+                        <input id="edit-entryPrice" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-emerald-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('entryPrice')" onkeydown="App.handleEditKey(event, 'entryPrice')">
+                    </div>
+                </div>
+
+                <!-- 9. Exit Price -->
+                <div class="glass-panel var-card cat-price p-3 rounded-xl cursor-pointer group flex flex-col justify-between" onclick="App.activateEdit('exitPrice')">
+                    <div class="flex justify-between items-center t-subtle">
+                        <span class="text-[10px] font-bold">قیمت خروج واقعی</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-exitPrice" class="text-xs font-black t-main num-ltr">--</span>
+                        <span id="badge-exitPrice" class="text-[10px] font-bold mt-0.5 num-ltr">--</span>
+                        <input id="edit-exitPrice" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-emerald-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('exitPrice')" onkeydown="App.handleEditKey(event, 'exitPrice')">
+                    </div>
+                </div>
+
+                <!-- 10. Take Profit Price -->
+                <div class="glass-panel var-card cat-price p-3 rounded-xl cursor-pointer group flex flex-col justify-between" onclick="App.activateEdit('tpPrice')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-emerald-400">قیمت حد سود (TP)</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-tpPrice" class="text-xs font-black text-emerald-400 num-ltr">--</span>
+                        <span id="badge-tpPrice" class="text-[10px] font-bold mt-0.5 num-ltr">--</span>
+                        <input id="edit-tpPrice" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-emerald-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('tpPrice')" onkeydown="App.handleEditKey(event, 'tpPrice')">
+                    </div>
+                </div>
+
+                <!-- 11. Stop Loss Price -->
+                <div class="glass-panel var-card cat-price p-3 rounded-xl cursor-pointer group flex flex-col justify-between" onclick="App.activateEdit('slPrice')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-rose-400">قیمت حد ضرر (SL)</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-slPrice" class="text-xs font-black text-rose-400 num-ltr">--</span>
+                        <span id="badge-slPrice" class="text-[10px] font-bold mt-0.5 num-ltr">--</span>
+                        <input id="edit-slPrice" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-rose-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('slPrice')" onkeydown="App.handleEditKey(event, 'slPrice')">
+                    </div>
+                </div>
+
+                <!-- 12. Liquidation Price -->
+                <div class="glass-panel var-card cat-price p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('liqPrice')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-amber-500">قیمت لیکویید صرافی</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-liqPrice" class="text-xs font-black text-amber-500 num-ltr">--</span>
+                        <span id="badge-liqPrice" class="text-[10px] font-bold mt-0.5 num-ltr t-subtle">--</span>
+                        <input id="edit-liqPrice" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-amber-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('liqPrice')" onkeydown="App.handleEditKey(event, 'liqPrice')">
+                    </div>
+                </div>
+
+                <!-- 13. Credit Unit Config -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl">
+                    <div class="flex justify-between items-center t-subtle"><span class="text-[10px] font-bold">مبنای ارز استقراض</span></div>
+                    <div class="mt-1.5">
+                        <select id="creditUnit" class="w-full border rounded-lg px-1.5 py-1 text-[11px] font-black focus:outline-none cursor-pointer surface-input" onchange="App.changeCreditUnit(this.value)">
+                            <option value="Quote">کوت (IRT / USDT)</option>
+                            <option value="Base">بیس (BTC / XRP / ..)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 14. Added Collateral / Total Collateral -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('addedCollateral')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-indigo-400">افزایش ضمانت (+)</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-addedCollateral" class="text-xs font-black text-indigo-400 num-ltr">0</span>
+                        <span id="totalCollateralHint" class="text-[9px] t-subtle font-bold mt-0.5">کل ضمانت: --</span>
+                        <input id="edit-addedCollateral" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-indigo-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('addedCollateral')" onkeydown="App.handleEditKey(event, 'addedCollateral')">
+                    </div>
+                </div>
+
+                <!-- 15. Initial Collateral (G) -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('initialCollateral')">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-bold text-cyan-400">ضمانت اولیه (G)</span>
+                        <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <span id="view-initialCollateral" class="text-xs font-black t-main num-ltr">--</span>
+                        <span class="text-[9px] text-cyan-400/80 font-bold mt-0.5">ضرب خودکار در اهرم</span>
+                        <input id="edit-initialCollateral" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-cyan-500 rounded px-2 py-0.5 text-xs font-bold surface-input" onblur="App.deactivateEdit('initialCollateral')" onkeydown="App.handleEditKey(event, 'initialCollateral')">
+                    </div>
+                </div>
+
+                <!-- 16. Position Side -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group" onclick="App.activateEdit('side')">
+                    <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-emerald-400">جهت معامله</span><span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span></div>
+                    <div class="mt-1">
+                        <span id="view-side" class="text-xs font-black t-main">--</span>
+                        <select id="edit-side" class="hidden w-full border border-blue-500 rounded px-1 py-0.5 text-xs font-bold cursor-pointer surface-input" onblur="App.deactivateEdit('side')" onchange="App.changeSide(this.value)">
+                            <option value="Long">خرید / لانگ (Long)</option>
+                            <option value="Short">فروش / شورت (Short)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 17. Credit Taken (C) with Auto-Sync Lock -->
+                <div class="glass-panel var-card cat-capital p-3 rounded-xl cursor-pointer group col-span-2" onclick="App.activateEdit('credit')">
+                    <div class="flex justify-between items-center gap-1">
+                        <span class="text-[10px] font-bold t-subtle">اعتبار گرفته شده / حجم معامله (C)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="creditSyncToggleBtn" type="button" onclick="App.toggleAutoSyncCredit(event)" title="در حالت فعال، تغییر ضمانت اولیه یا اهرم، اعتبار را خودکار محاسبه می‌کند" class="text-[9px] font-bold px-1.5 py-0.5 rounded-md border transition-all">
+                                🔗 همگام G×L
+                            </button>
+                            <span class="text-[10px] opacity-60 group-hover:opacity-100">✏️</span>
+                        </div>
+                    </div>
+                    <div class="mt-1 flex flex-col">
+                        <div class="flex items-baseline gap-1.5">
+                            <span id="creditCurrencyPrefix" class="text-xs font-bold t-muted"></span>
+                            <span id="view-credit" class="text-sm font-black t-main num-ltr">--</span>
+                            <span id="creditCurrencyUnit" class="text-[10px] t-muted font-bold"></span>
+                        </div>
+                        <span id="creditTwinDisplay" class="text-[10px] text-blue-400 font-bold mt-0.5 num-ltr"></span>
+                        <input id="edit-credit" type="text" inputmode="decimal" dir="ltr" data-num-input="true" class="hidden w-full border border-cyan-500 rounded px-2 py-0.5 text-xs font-bold surface-input mt-1" onblur="App.deactivateEdit('credit')" onkeydown="App.handleEditKey(event, 'credit')">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Center Stage: Terminal Output & Detailed Fee Bill -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Center Left: The Grand Terminal -->
+            <div id="roeTerminal" class="lg:col-span-7 glass-panel p-6 rounded-2xl relative flex flex-col justify-between transition-all duration-300 min-h-[340px]">
+                <div id="terminalGlow" class="absolute -inset-1 rounded-2xl blur-xl transition-all duration-500 pointer-events-none"></div>
+
+                <div class="relative flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b b-div pb-4 z-30">
+                    <div>
+                        <span id="terminalDirectionLabel" class="px-2.5 py-1 text-[10px] font-black rounded-lg uppercase border surface-badge t-subtle">پوزیشن بارگذاری نشده</span>
+                        <h2 class="text-xs font-bold t-muted mt-2">محاسبات نهایی و تراز وضعیت پوزیشن:</h2>
+                    </div>
+
+                    <!-- Scenario Dropdown -->
+                    <div class="relative inline-block text-right z-50" id="customDropdown">
+                        <button type="button" class="inline-flex justify-between items-center w-56 rounded-xl border px-3.5 py-2 text-xs font-black shadow-sm focus:outline-none surface-input" onclick="App.toggleScenarioMenu(event)">
+                            <span id="customDropdownSelected">برآورد خروج فعلی (دیفالت)</span>
+                            <svg class="-mr-1 ml-2 h-4 w-4 t-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div id="customDropdownMenu" class="hidden absolute left-0 z-50 mt-2 w-56 rounded-xl border glass-panel shadow-2xl overflow-hidden">
+                            <div class="py-1" role="menu">
+                                <button type="button" class="w-full text-right px-4 py-2.5 text-xs font-bold t-sec hover:bg-blue-500/10 transition-colors border-b b-div" onclick="App.selectScenario('current', 'برآورد خروج فعلی (دیفالت)')">برآورد خروج فعلی (دیفالت)</button>
+                                <button type="button" class="w-full text-right px-4 py-2.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/10 border-b b-div transition-colors" onclick="App.selectScenario('tp', 'برآورد برخورد به حد سود (TP)')">برآورد برخورد به حد سود (TP)</button>
+                                <button type="button" class="w-full text-right px-4 py-2.5 text-xs font-bold text-rose-400 hover:bg-rose-500/10 transition-colors" onclick="App.selectScenario('sl', 'برآورد برخورد به حد ضرر (SL)')">برآورد برخورد به حد ضرر (SL)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="scenarioWarningFrame" class="hidden my-3 p-2.5 bg-amber-500/10 border border-amber-500/25 text-amber-400 text-center text-xs font-bold rounded-xl z-10">
+                    هشدار: قیمت سناریوی انتخابی صفر یا نامعتبر است؛ محاسبه روی قیمت خروج واقعی انجام شد.
+                </div>
+
+                <div id="terminalSuspensionBlock" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 z-10"></div>
+
+                <div id="terminalMainMathNodes" class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 z-10">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="terminalPnLTitle" class="text-[10px] font-black t-subtle uppercase">سود یا زیان خالص نهایی</span>
+                            <span id="liqCappedBadge" class="hidden px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse">(لیکویید مطلق)</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="terminalPnL" class="text-3xl md:text-4xl font-black tracking-tight t-main num-ltr">--</span>
+                            <span class="text-xs font-bold t-muted" id="terminalCurrencyLabel">IRT</span>
+                        </div>
+                        <!-- Breakeven Indicator -->
+                        <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border surface-badge text-[10px]">
+                            <span class="t-subtle font-bold">نقطه سر‌به‌سر واقعی:</span>
+                            <span id="breakevenPriceValue" class="font-black text-blue-400 num-ltr">--</span>
+                            <span id="breakevenDiffBadge" class="font-bold num-ltr t-subtle"></span>
+                        </div>
+                    </div>
+                    <div class="sm:text-left flex flex-col sm:items-end justify-center">
+                        <span class="text-[10px] font-black t-subtle block uppercase">بازدهی سرمایه پوزیشن (ROE)</span>
+                        <span id="terminalROE" class="text-3xl md:text-4xl font-black mt-1 block tracking-tight t-main num-ltr">-- %</span>
+                        <span id="terminalRoeBaseLabel" class="text-[10px] t-subtle mt-1 block">نسبت به کل ضمانت (G)</span>
+                    </div>
+                </div>
+
+                <!-- Bottom 4-Column Stats Area -->
+                <div class="relative grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3.5 border-t b-div z-10 text-xs">
+                    <div class="flex flex-col text-center p-2.5 rounded-xl border surface-badge">
+                        <span class="t-subtle font-medium text-[10px]">حجم موثر ورود (V)</span>
+                        <span id="totalVolumeValue" class="font-bold t-sec mt-1 num-ltr">--</span>
+                    </div>
+                    <div class="flex flex-col text-center p-2.5 rounded-xl border surface-badge">
+                        <span class="t-subtle font-medium text-[10px]">کل وجه ضمانت (G)</span>
+                        <span id="initialCollateralTerminalValue" class="font-bold t-sec mt-1 num-ltr">--</span>
+                    </div>
+                    <div class="flex flex-col text-center p-2.5 rounded-xl border surface-badge">
+                        <span class="t-subtle font-medium text-[10px]">تغییرات ناخالص چارت</span>
+                        <span id="grossPnLValue" class="font-bold t-sec mt-1 num-ltr">--</span>
+                    </div>
+                    <div class="flex flex-col text-center p-2.5 rounded-xl border surface-badge">
+                        <span class="t-subtle font-medium text-[10px]">دریافتی خالص نهایی</span>
+                        <span id="netReturnWalletValue" class="font-bold text-emerald-400 mt-1 num-ltr">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Right: Detailed Fee Bill -->
+            <div class="lg:col-span-5 glass-panel p-6 rounded-2xl flex flex-col justify-between relative min-h-[340px]">
+                <div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b b-div pb-3 mb-4">
+                        <h3 class="text-xs font-black t-muted uppercase tracking-wider flex items-center gap-2">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l2-2 4 4m0-7l3 3m-3-3l-3-3m-1 8h-4a2 2 0 00-2 2v2a2 2 0 002 2h4a2 2 0 002-2v-2a2 2 0 00-2-2z"></path>
+                            </svg>
+                            اتاق محاسبات کارمزدهای دقیق
+                        </h3>
+
+                        <select id="feeTierSelector" class="border rounded-xl text-[10px] px-2.5 py-1 font-bold text-amber-400 focus:outline-none cursor-pointer surface-input" onchange="App.updateField('spotFeeRate', parseFloat(this.value))">
+                            <option value="0.001">کارمزد 0.10% (تعهدی بیت‌پین / دیفالت)</option>
+                            <option value="0.00325">کارمزد 0.325% (قدیمی)</option>
+                            <option value="0.0015">کارمزد 0.15% (تیکر)</option>
+                            <option value="0.0008">کارمزد 0.08% (VIP)</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <!-- Spot Entry Fee -->
+                        <div class="flex justify-between items-center p-2.5 rounded-xl border surface-badge">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="switchSpotEntry" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" onchange="App.updateField('switchSpotEntry', this.checked)">
+                                <span id="spotEntryLabel" class="t-muted font-bold">کارمزد ورود اسپات (0.10% V):</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="pctGSpotEntry" class="text-[10px] font-mono t-subtle px-1.5 py-0.5 rounded border surface-badge num-ltr">0.00% G</span>
+                                <span id="feeSpotEntryValue" class="font-bold t-main num-ltr">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Spot Exit Fee -->
+                        <div class="flex justify-between items-center p-2.5 rounded-xl border surface-badge">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="switchSpotExit" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" onchange="App.updateField('switchSpotExit', this.checked)">
+                                <span id="spotExitLabel" class="t-muted font-bold">کارمزد خروج اسپات (0.10% خروج):</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="pctGSpotExit" class="text-[10px] font-mono t-subtle px-1.5 py-0.5 rounded border surface-badge num-ltr">0.00% G</span>
+                                <span id="feeSpotExitValue" class="font-bold t-main num-ltr">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Activation Fee -->
+                        <div class="flex justify-between items-center p-2.5 rounded-xl border surface-badge">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="switchActivation" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" onchange="App.updateField('switchActivation', this.checked)">
+                                <div class="flex flex-col">
+                                    <span class="t-muted font-bold">باز کردن استخر (0.02%):</span>
+                                    <span id="activationBasisNote" class="text-[9px] t-subtle">مبنای اعتبار موثر</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="pctGActivation" class="text-[10px] font-mono t-subtle px-1.5 py-0.5 rounded border surface-badge num-ltr">0.00% G</span>
+                                <span id="feeActivationValue" class="font-bold t-main num-ltr">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Funding / Renewal Cycles Fee -->
+                        <div class="flex justify-between items-center p-2.5 rounded-xl border surface-badge">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="switchDaily" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" onchange="App.updateField('switchDaily', this.checked)">
+                                <div class="flex flex-col">
+                                    <span id="fundingFeeHeaderLabel" class="t-muted font-bold">تمدید سیکلی (0.018% / ۴ساعت):</span>
+                                    <span id="feeDailyDays" class="text-[9px] t-subtle">0 سیکل ۴ ساعته تکمیل‌شده</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="pctGFunding" class="text-[10px] font-mono t-subtle px-1.5 py-0.5 rounded border surface-badge num-ltr">0.00% G</span>
+                                <span id="feeDailyValue" class="font-bold t-main num-ltr">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Pool Profit Share -->
+                        <div class="flex justify-between items-center p-2.5 rounded-xl border surface-badge">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="switchPool" checked class="w-3.5 h-3.5 accent-amber-500 rounded cursor-pointer" onchange="App.updateField('switchPool', this.checked)">
+                                <span class="t-muted font-bold">سهم سود استخر (2% سود خالص):</span>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span id="pctGPoolShare" class="text-[10px] font-mono t-subtle px-1.5 py-0.5 rounded border surface-badge num-ltr">0.00% G</span>
+                                <span id="feePoolShareValue" class="font-bold t-main num-ltr">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Fees Footer -->
+                <div class="mt-4 pt-3 border-t b-div flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <span class="text-[10px] font-bold t-subtle block uppercase">مجموع کل کارمزدها و سهم استخر</span>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="totalFeesSum" class="text-xl font-black text-amber-500 num-ltr">--</span>
+                            <span class="text-[10px] t-subtle font-mono" id="feeCurrencyLabel">IRT</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1 text-[10px] font-mono t-muted sm:text-left w-full sm:w-auto">
+                        <span id="feePctGLabel" class="border px-2 py-0.5 rounded surface-badge">٪ نسبت به ضمانت: --</span>
+                        <span id="feePctVLabel" class="border px-2 py-0.5 rounded surface-badge">٪ نسبت به حجم: --</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Stage: Cyber HUD Dynamic Exit & Risk Simulator -->
+        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+                    <h3 class="text-xs font-black t-muted uppercase tracking-wider">شبیه‌ساز زنده لغزش قیمت، نسبت تعهد و آستانه لیکویید</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Quick Jump Presets -->
+                    <div class="flex items-center gap-1 text-[10px]">
+                        <button type="button" onclick="App.jumpSimulatorTo('entry')" class="px-2 py-1 rounded-lg border surface-badge t-muted hover:text-blue-400 font-bold transition-colors">ورود</button>
+                        <button type="button" onclick="App.jumpSimulatorTo('breakeven')" class="px-2 py-1 rounded-lg border surface-badge text-blue-400 hover:bg-blue-500/10 font-bold transition-colors">سر‌به‌سر</button>
+                        <button type="button" onclick="App.jumpSimulatorTo('tp')" class="px-2 py-1 rounded-lg border surface-badge text-emerald-400 hover:bg-emerald-500/10 font-bold transition-colors">TP</button>
+                        <button type="button" onclick="App.jumpSimulatorTo('sl')" class="px-2 py-1 rounded-lg border surface-badge text-rose-400 hover:bg-rose-500/10 font-bold transition-colors">SL</button>
+                    </div>
+                    <label class="flex items-center gap-2 border text-xs px-3 py-1 rounded-xl surface-badge cursor-pointer">
+                        <span class="text-[11px] t-sec font-bold">فعال‌سازی شبیه‌ساز:</span>
+                        <input type="checkbox" id="simulatorToggle" class="w-4 h-4 accent-blue-500 cursor-pointer" onchange="App.toggleSimulator(this.checked)">
+                    </label>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Slider & Live Risk HUD -->
+                <div class="border rounded-2xl p-4 space-y-3 surface-badge">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[11px] font-bold">
+                        <div class="flex items-center gap-1.5">
+                            <span class="t-subtle">قیمت لیکویید برآوردی:</span>
+                            <span id="dynLiqPriceLabel" class="text-amber-500 num-ltr">--</span>
+                            <span id="dynLiqModeBadge" class="text-[9px] t-subtle font-normal"></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="simulatorDisplayValue" class="text-base font-black text-blue-400 num-ltr">--</span>
+                            <span id="simulatorPctBadge" class="text-[10px] font-bold num-ltr px-1.5 py-0.5 rounded surface-badge">--</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="t-subtle">نسبت تعهد:</span>
+                            <span id="dynRatioLabel" class="num-ltr px-2 py-0.5 rounded-md border surface-badge text-blue-400">--</span>
+                        </div>
+                    </div>
+                    <input type="range" id="simulatorSlider" min="0" max="100" step="0.01" value="50" disabled class="w-full appearance-none cursor-not-allowed opacity-25 transition-all" oninput="App.updateSimulatedPrice(this.value)">
+                </div>
+
+                <!-- Manual Price Input with Live Thousand Separators -->
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+                    <div class="flex items-center gap-2.5 border p-2 rounded-xl surface-badge w-full md:w-auto">
+                        <span class="t-muted font-bold whitespace-nowrap">قیمت خروج فرضی دستی:</span>
+                        <input type="text" inputmode="decimal" dir="ltr" id="simulatorManualInput" data-num-input="true" disabled placeholder="مثلاً 14,150,000,000" class="border rounded-lg px-2.5 py-1 font-bold w-full md:w-44 focus:outline-none focus:border-blue-500 disabled:opacity-35 disabled:cursor-not-allowed surface-input" oninput="App.updateSimulatedPriceManual(this)">
+                    </div>
+                    <div class="text-[11px] t-subtle text-right md:text-left w-full md:w-auto leading-relaxed">
+                        * اسلایدر به صورت هوشمند متناسب با دقت قیمتی هر ارز (از میم‌کوین‌های زیر ۱ سنت تا بیت‌کوین تومانی) بازه ±۵۰٪ قیمت ورود را پوشش می‌دهد.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Glassmorphic Footer with Amir Sanaye Signature -->
+        <footer class="glass-panel p-5 rounded-3xl border flex flex-col md:flex-row justify-between items-center gap-4 text-xs mt-8">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_#00E676] animate-pulse"></span>
+                <span class="t-muted font-medium">پلتفرم ماتریکس تعهدی — نسخه کالیبره‌شده با قوانین رسمی و داشبورد دانا</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <span class="t-subtle text-[11px]">Engineered & Designed by</span>
+                <span class="signature-font text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent inline-block px-3 py-1 hover:scale-105 transition-transform cursor-default drop-shadow-[0_0_15px_rgba(59,130,246,0.55)]">
+                    Amir Sanaye
+                </span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- =========================================================================
+         MODULAR ENGINE CORE:
+         1. NumberUtils  -> Normalization, Live Thousand-Separator Mask, Formatting
+         2. DateUtils    -> Jalali <-> Gregorian, Robust Timestamp Parsing
+         3. DanaParser   -> Pure Stateless Parser (Header + Orders + Fees Tables)
+         4. MathEngine   -> Pure Bitpin Margin Equations (Long & Short + Risk)
+         5. App          -> Centralized State Manager + Unified UI Renderer
+         ========================================================================= -->
+    <script>
+        /* =========================================================
+           1. NumberUtils: Parsing, Live Masking & Precision Format
+           ========================================================= */
+        const NumberUtils = {
+            /**
+             * Converts Persian and Arabic-Indic digits & symbols to standard ASCII.
+             */
+            normalizeDigits(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                    .replace(/٬/g, ',')
+                    .replace(/٫/g, '.')
+                    .replace(/[−–—]/g, '-');
+            },
+
+            /**
+             * Safely extracts a floating-point number from any RTL/LTR formatted string.
+             * Handles currency prefixes/suffixes, commas, and trailing RTL minus signs (e.g. "437,991-").
+             */
+            safeNum(val, defaultVal = 0) {
+                if (val === null || val === undefined || val === '') return defaultVal;
+                if (typeof val === 'number') return Number.isFinite(val) ? val : defaultVal;
+
+                let s = this.normalizeDigits(val).replace(/,/g, '').trim();
+                if (!s || s === '⸺' || s === '--') return defaultVal;
+
+                // Handle trailing minus sign from RTL copy-paste (e.g. "19627-")
+                let isNeg = false;
+                if (/^\-/.test(s) || /\-$/.test(s)) {
+                    isNeg = true;
+                }
+                const match = s.match(/-?\d+(\.\d+)?/);
+                if (!match) return defaultVal;
+                let parsed = parseFloat(match[0]);
+                if (!Number.isFinite(parsed)) return defaultVal;
+                if (isNeg && parsed > 0) parsed = -parsed;
+                return parsed;
+            },
+
+            /**
+             * Formats a numeric string with thousand separators while preserving decimals.
+             */
+            formatWithCommas(val, maxDecimals = 8) {
+                if (val === null || val === undefined || val === '' || Number.isNaN(Number(val))) return '';
+                const num = Number(val);
+                if (!Number.isFinite(num)) return '';
+                const isNeg = num < 0;
+                // Avoid scientific notation for small crypto prices
+                let str = Math.abs(num).toFixed(maxDecimals).replace(/\.?0+$/, '');
+                if (str === '' || str === '-0') str = '0';
+                const parts = str.split('.');
+                parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                return (isNeg && str !== '0' ? '-' : '') + parts.join('.');
+            },
+
+            /**
+             * Formats money/price values according to market quote currency,
+             * preserving meaningful decimals on Toman prices (e.g. 756.3 for PUMP/IRT).
+             */
+            formatMoney(value, market = '', isPrice = false) {
+                if (value === null || value === undefined || !Number.isFinite(value)) return '⸺';
+                const quote = this.getMarketParts(market).quote;
+                const isToman = (quote === 'IRT' || quote === 'TMN' || quote === 'TOMAN');
+                const absVal = Math.abs(value);
+
+                if (!isToman) {
+                    if (absVal > 0 && absVal < 0.01) {
+                        return value.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+                    }
+                    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: isPrice ? 6 : 4 });
+                }
+
+                // Toman markets: keep decimals for low/fractional prices like 756.3, round large cash sums
+                if (isPrice) {
+                    const hasFraction = Math.abs(value - Math.round(value)) > 1e-6;
+                    if (hasFraction && absVal < 100000) {
+                        return value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 4 });
+                    }
+                    if (absVal > 0 && absVal < 10) {
+                        return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+                    }
+                    return Math.round(value).toLocaleString('en-US');
+                }
+
+                if (absVal > 0 && absVal < 10) {
+                    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                }
+                return Math.round(value).toLocaleString('en-US');
+            },
+
+            /**
+             * Formats base crypto quantities (e.g., 0.0047928 BTC or 173,310 PUMP).
+             */
+            formatBaseQty(value) {
+                if (value === null || value === undefined || !Number.isFinite(value)) return '--';
+                const absVal = Math.abs(value);
+                if (absVal >= 1000) return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                if (absVal >= 1) return value.toLocaleString('en-US', { maximumFractionDigits: 4 });
+                return value.toLocaleString('en-US', { maximumFractionDigits: 8 });
+            },
+
+            /**
+             * Splits market ticker cleanly into { base, quote, isToman }.
+             */
+            getMarketParts(market) {
+                let base = 'BTC';
+                let quote = 'IRT';
+                if (market && market.includes('/')) {
+                    const parts = market.split('/');
+                    base = parts[0].trim().toUpperCase() || 'BTC';
+                    quote = parts[1].trim().toUpperCase() || 'IRT';
+                }
+                const isToman = (quote === 'IRT' || quote === 'TMN' || quote === 'TOMAN');
+                return { base, quote, isToman };
+            },
+
+            /**
+             * Live thousand-separator input masker that preserves cursor position and decimal typing.
+             */
+            applyLiveCommaMask(inputEl, integerOnly = false) {
+                const raw = inputEl.value;
+                const selStart = inputEl.selectionStart || 0;
+
+                // Count meaningful characters before caret to restore caret accurately
+                const normalizedBefore = this.normalizeDigits(raw.slice(0, selStart));
+                const meaningfulBefore = normalizedBefore.replace(/[^0-9.]/g, '').length;
+
+                let clean = this.normalizeDigits(raw);
+                if (integerOnly) {
+                    clean = clean.replace(/[^0-9]/g, '');
+                } else {
+                    clean = clean.replace(/[^0-9.]/g, '');
+                    // Allow only one decimal point
+                    const dotIdx = clean.indexOf('.');
+                    if (dotIdx !== -1) {
+                        clean = clean.slice(0, dotIdx + 1) + clean.slice(dotIdx + 1).replace(/\./g, '');
+                    }
+                }
+
+                if (!clean) {
+                    inputEl.value = '';
+                    return;
+                }
+
+                const parts = clean.split('.');
+                // Strip leading zeros except single zero before decimal
+                let intPart = parts[0].replace(/^0+(?=\d)/, '');
+                if (intPart === '' && parts.length > 1) intPart = '0';
+                const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                const formatted = parts.length > 1 ? `${formattedInt}.${parts[1]}` : formattedInt;
+
+                inputEl.value = formatted;
+
+                // Restore caret right after the same count of meaningful chars
+                let newPos = 0;
+                let seen = 0;
+                while (newPos < formatted.length && seen < meaningfulBefore) {
+                    if (/[0-9.]/.test(formatted[newPos])) seen++;
+                    newPos++;
+                }
+                try {
+                    inputEl.setSelectionRange(newPos, newPos);
+                } catch (_) {}
+            }
+        };
+
+        /* =========================================================
+           2. DateUtils: Jalali <-> Gregorian & Cycle Calculator
+           ========================================================= */
+        const DateUtils = {
+            gregorianToJalali(gy, gm, gd) {
+                const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+                let jy = (gy <= 1600) ? 0 : 979;
+                gy -= (gy <= 1600) ? 621 : 1600;
+                const gy2 = (gm > 2) ? (gy + 1) : gy;
+                let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+                    + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+                jy += 33 * Math.floor(days / 12053);
+                days %= 12053;
+                jy += 4 * Math.floor(days / 1461);
+                days %= 1461;
+                if (days > 365) {
+                    jy += Math.floor((days - 1) / 365);
+                    days = (days - 1) % 365;
+                }
+                const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+                const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+                return [jy, jm, jd];
+            },
+
+            jalaliToGregorian(jy, jm, jd) {
+                let gy = (jy <= 979) ? 621 : 1600;
+                jy -= (jy <= 979) ? 0 : 979;
+                let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4)
+                    + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+                gy += 400 * Math.floor(days / 146097);
+                days %= 146097;
+                if (days > 36524) {
+                    gy += 100 * Math.floor(--days / 36524);
+                    days %= 36524;
+                    if (days >= 365) days++;
+                }
+                gy += 4 * Math.floor(days / 1461);
+                days %= 1461;
+                if (days > 365) {
+                    gy += Math.floor((days - 1) / 365);
+                    days = (days - 1) % 365;
+                }
+                let gd = days + 1;
+                const isLeap = ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0));
+                const sal_b = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+                let gm = 0;
+                for (gm = 0; gm < 13; gm++) {
+                    if (gd <= sal_b[gm]) break;
+                    gd -= sal_b[gm];
+                }
+                return new Date(gy, gm - 1, gd);
+            },
+
+            /**
+             * Parses Jalali or Gregorian timestamps in either "YYYY/MM/DD - HH:MM" or "HH:MM - YYYY/MM/DD" order.
+             */
+            parseDateTime(dateStr) {
+                if (!dateStr || dateStr.includes('⸺')) return null;
+                try {
+                    const norm = NumberUtils.normalizeDigits(dateStr).trim();
+                    // Pattern A: Date then Time
+                    let m = norm.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s*[-_،\s]*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+                    let y, mo, d, hh, mm, ss;
+                    if (m) {
+                        [, y, mo, d, hh, mm, ss] = m;
+                    } else {
+                        // Pattern B: Time then Date (common in RTL copy)
+                        m = norm.match(/(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*[-_،\s]*(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+                        if (!m) return null;
+                        [, hh, mm, ss, y, mo, d] = m;
+                    }
+                    const yi = parseInt(y, 10), moi = parseInt(mo, 10), di = parseInt(d, 10);
+                    const hhi = parseInt(hh || 0, 10), mmi = parseInt(mm || 0, 10), ssi = parseInt(ss || 0, 10);
+                    if (yi < 1600) {
+                        const gDate = this.jalaliToGregorian(yi, moi, di);
+                        gDate.setHours(hhi, mmi, ssi, 0);
+                        return gDate;
+                    }
+                    return new Date(yi, moi - 1, di, hhi, mmi, ssi, 0);
+                } catch (_) {
+                    return null;
+                }
+            },
+
+            /**
+             * Calculates completed 4-hour renewal cycles (Math.floor) & human-readable duration.
+             * Verified against all 7 real Bitpin Dana positions.
+             */
+            computeCyclesAndDuration(entryStr, exitStr, isActive) {
+                const entryDate = this.parseDateTime(entryStr);
+                const exitDate = this.parseDateTime(exitStr) || (isActive ? new Date() : null);
+
+                if (!entryDate || !exitDate) {
+                    return { cycles: 0, durationLabel: '--', diffHours: 0 };
+                }
+
+                const diffMs = exitDate.getTime() - entryDate.getTime();
+                if (diffMs <= 0) {
+                    return { cycles: 0, durationLabel: '۰ دقیقه', diffHours: 0 };
+                }
+
+                const totalMinutes = Math.floor(diffMs / 60000);
+                const diffHours = diffMs / 3600000;
+                const cycles = Math.floor(diffHours / 4);
+
+                const days = Math.floor(totalMinutes / 1440);
+                const hours = Math.floor((totalMinutes % 1440) / 60);
+                const mins = totalMinutes % 60;
+                const parts = [];
+                if (days > 0) parts.push(`${days} روز`);
+                if (hours > 0) parts.push(`${hours} ساعت`);
+                if (mins > 0 || parts.length === 0) parts.push(`${mins} دقیقه`);
+
+                return { cycles, durationLabel: parts.join(' و '), diffHours };
+            },
+
+            nowJalaliString() {
+                const now = new Date();
+                const [jy, jm, jd] = this.gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                const pad = n => n < 10 ? '0' + n : String(n);
+                return `${jy}/${pad(jm)}/${pad(jd)} - ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            }
+        };
+
+        /* =========================================================
+           3. DanaParser: Stateless Clean Parser for Dana Text Dump
+           ========================================================= */
+        const DanaParser = {
+            parse(rawText) {
+                const result = {
+                    errorAlert: null,
+                    id: '',
+                    market: '',
+                    side: '',
+                    isPositionActive: false,
+                    leverage: 10,
+                    entryTimeStr: '',
+                    exitTimeStr: '',
+                    percentFilled: 100,
+                    fillDetectedFromTable: false,
+                    entryPrice: 0,
+                    exitPrice: 0,
+                    tpPrice: 0,
+                    slPrice: 0,
+                    liqPrice: null,
+                    initialCollateral: 0,
+                    totalCollateral: 0,
+                    addedCollateral: 0,
+                    credit: 0,
+                    creditUnit: 'Quote',
+                    hasReportedPnL: false,
+                    reportedPnL: 0,
+                    reportedROE: 0,
+                    reportedPoolFee: null,
+                    reportedTotalFees: null,
+                    reportedRenewalCycles: null,
+                    filledCloseOrderCount: 0,
+                    isPartialClose: false
+                };
+
+                if (!rawText || !rawText.trim()) return result;
+
+                // Exception Detection
+                if (/borrow\s*failed|borrow_failed/i.test(rawText)) {
+                    result.errorAlert = 'موقعیت به دلیل محدودیت یا پر شدن سقف استخر استقراض صرافی ایجاد نشده است (Borrow Failed).';
+                } else if (/initial\s*order\s*failed/i.test(rawText)) {
+                    result.errorAlert = 'سفارش اولیه معامله تعهدی با خطا مواجه شد و موقعیت فاقد اعتبار است (Initial Order Failed).';
+                } else if (/broken\s*borrow/i.test(rawText)) {
+                    result.errorAlert = 'استقراض به دلیل خطای سرور قطع شد؛ تامین وثیقه با شکست مواجه شده است (Broken Borrow).';
+                } else if (/\bfailed\b/i.test(rawText)) {
+                    result.errorAlert = 'موقعیت به دلیل خطای مچینگ اردربوک با شکست مواجه شده است (Failed).';
+                }
+
+                const processed = NumberUtils.normalizeDigits(rawText);
+                const lines = processed.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                const normKey = s => s.toLowerCase().replace(/[\s\u200c]+/g, '');
+
+                // Exact-first line lookup so "حد سود" doesn't collide with "آیدی سفارش حد سود"
+                const getLineAfter = (keywords, exactFirst = true) => {
+                    for (const kw of keywords) {
+                        const target = normKey(kw);
+                        let idx = -1;
+                        if (exactFirst) {
+                            idx = lines.findIndex(l => normKey(l) === target);
+                        }
+                        if (idx === -1) {
+                            idx = lines.findIndex(l => {
+                                const nl = normKey(l);
+                                if (nl.includes('آیدی') && !target.includes('آیدی')) return false;
+                                return nl.includes(target);
+                            });
+                        }
+                        if (idx !== -1 && idx + 1 < lines.length) {
+                            return lines[idx + 1];
+                        }
+                    }
+                    return null;
+                };
+
+                // 1. Position ID
+                const idVal = getLineAfter(['آیدی موقعیت', 'شناسه موقعیت']);
+                if (idVal) result.id = idVal.replace(/[^0-9]/g, '');
+
+                // 2. Market, Leverage, Side (Header Block)
+                const headerIdx = lines.findIndex(l => normKey(l).includes(normKey('بازار+ضریب+نوعموقعیت')) || normKey(l) === 'بازار');
+                if (headerIdx !== -1) {
+                    for (let i = 1; i <= 5; i++) {
+                        const line = lines[headerIdx + i];
+                        if (!line) break;
+                        if (line.includes('/') && !result.market) {
+                            const mkt = line.match(/([A-Z0-9]+)\s*\/\s*([A-Z0-9]+)/i);
+                            if (mkt) result.market = `${mkt[1].toUpperCase()}/${mkt[2].toUpperCase()}`;
+                        }
+                        const levM = line.match(/^(\d+(?:\.\d+)?)\s*x$/i);
+                        if (levM) result.leverage = NumberUtils.safeNum(levM[1], 10);
+                        if (/خرید|لانگ|\blong\b/i.test(line)) result.side = 'Long';
+                        if (/فروش|شورت|\bshort\b/i.test(line)) result.side = 'Short';
+                    }
+                }
+
+                // Fallbacks for Market / Leverage / Side
+                if (!result.market) {
+                    const mktM = processed.match(/\b([A-Z0-9]{2,10})\s*\/\s*(IRT|USDT|TMN)\b/i);
+                    if (mktM) result.market = `${mktM[1].toUpperCase()}/${mktM[2].toUpperCase()}`;
+                }
+                if (!result.side) {
+                    if (/خرید\s*\/\s*لانگ|لانگ/i.test(processed)) result.side = 'Long';
+                    else if (/فروش\s*\/\s*شورت|شورت/i.test(processed)) result.side = 'Short';
+                }
+                if (result.leverage === 10) {
+                    const levFallback = processed.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*x(?:\s|$)/im);
+                    if (levFallback) result.leverage = NumberUtils.safeNum(levFallback[1], 10);
+                }
+
+                // 3. Status
+                const statLine = getLineAfter(['وضعیت']);
+                if (statLine) {
+                    result.isPositionActive = /فعال|\bactive\b|\bopen\b/i.test(statLine) && !/بسته|لیکویید|لغو/i.test(statLine);
+                }
+
+                // 4. Timestamps
+                const entryTimeL = getLineAfter(['زمان باز کردن موقعیت', 'زمان ایجاد', 'تاریخ ایجاد', 'زمان ورود']);
+                if (entryTimeL && !entryTimeL.includes('⸺')) result.entryTimeStr = entryTimeL.trim();
+
+                const exitTimeL = getLineAfter(['زمان بسته شدن موقعیت', 'زمان بسته‌شدن موقعیت', 'زمان بسته شدن', 'زمان خروج']);
+                if (exitTimeL && !exitTimeL.includes('⸺')) result.exitTimeStr = exitTimeL.trim();
+
+                // 5. Prices
+                const entryL = getLineAfter(['قیمت ورود']);
+                if (entryL && !entryL.includes('⸺')) result.entryPrice = NumberUtils.safeNum(entryL, 0);
+
+                const exitL = getLineAfter(['قیمت خروج واقعی', 'قیمت خروج']);
+                if (exitL && !exitL.includes('⸺')) result.exitPrice = NumberUtils.safeNum(exitL, 0);
+
+                const tpL = getLineAfter(['حد سود فعال', 'قیمت رسیدن به حد سود']);
+                if (tpL && !tpL.includes('⸺')) result.tpPrice = NumberUtils.safeNum(tpL, 0);
+
+                const slL = getLineAfter(['حد ضرر فعال', 'قیمت رسیدن به حد ضرر']);
+                if (slL && !slL.includes('⸺')) result.slPrice = NumberUtils.safeNum(slL, 0);
+
+                const liqL = getLineAfter(['قیمت لیکوییدشدن', 'قیمت لیکویید']);
+                if (liqL && !liqL.includes('⸺')) result.liqPrice = NumberUtils.safeNum(liqL, null);
+
+                // 6. Collateral & Credit
+                const initCollL = getLineAfter(['ضمانت اولیه کاربر', 'ضمانت اولیه']);
+                if (initCollL) result.initialCollateral = NumberUtils.safeNum(initCollL, 0);
+
+                const totalCollL = getLineAfter(['کل وجه ضمانت کاربر', 'کل وجه ضمانت']);
+                if (totalCollL) result.totalCollateral = NumberUtils.safeNum(totalCollL, 0);
+                if (result.totalCollateral <= 0) result.totalCollateral = result.initialCollateral;
+                result.addedCollateral = Math.max(0, result.totalCollateral - result.initialCollateral);
+
+                const creditL = getLineAfter(['اعتبار گرفته شده از استخر', 'اعتبار گرفته شده']);
+                if (creditL) result.credit = NumberUtils.safeNum(creditL, 0);
+
+                // Auto credit unit based on side (Long borrows Quote, Short borrows Base)
+                result.creditUnit = (result.side === 'Short') ? 'Base' : 'Quote';
+
+                // 7. Percent Filled: Header first, then smart scan of Orders Table ("جزییات سفارش‌ها")
+                const fillL = getLineAfter(['اعتبار در موقعیت']);
+                if (fillL && !fillL.includes('⸺')) {
+                    const fm = fillL.match(/\d+(?:\.\d+)?/);
+                    if (fm) result.percentFilled = NumberUtils.safeNum(fm[0], 100);
+                }
+
+                // Parse Orders Table for exact partial fill & stepped closes
+                const ordersIdx = lines.findIndex(l => normKey(l).includes(normKey('جزییاتسفارشها')) || normKey(l).includes(normKey('جزییاتسفارش‌ها')));
+                const feesIdx = lines.findIndex(l => normKey(l).includes(normKey('جزییاتکارمزدها')));
+
+                if (ordersIdx !== -1) {
+                    const orderLines = lines.slice(ordersIdx, feesIdx !== -1 ? feesIdx : lines.length);
+
+                    // Find "باز کردن موقعیت" row to check real filled ratio
+                    const openOrderIdx = orderLines.findIndex(l => normKey(l) === normKey('بازکردنموقعیت'));
+                    if (openOrderIdx !== -1) {
+                        const chunk = orderLines.slice(openOrderIdx, Math.min(orderLines.length, openOrderIdx + 8));
+                        let pctFound = null;
+                        let ratioFromAmounts = null;
+
+                        for (const cl of chunk) {
+                            const pm = cl.match(/^(\d+(?:\.\d+)?)%$/);
+                            if (pm) pctFound = NumberUtils.safeNum(pm[1], 100);
+
+                            // Look for "IRT720,000,000 / 60,218,615" (Total / Filled)
+                            const pairM = cl.match(/(?:IRT|USDT|[A-Z]{2,10})\s*([\d,]+(?:\.\d+)?)\s*\/\s*([\d,]+(?:\.\d+)?)/i);
+                            if (pairM && !ratioFromAmounts) {
+                                const totalAmt = NumberUtils.safeNum(pairM[1], 0);
+                                const filledAmt = NumberUtils.safeNum(pairM[2], 0);
+                                if (totalAmt > 0 && filledAmt >= 0 && filledAmt <= totalAmt * 1.001) {
+                                    ratioFromAmounts = (filledAmt / totalAmt) * 100;
+                                }
+                            }
+                        }
+
+                        // If header was empty (closed position) and order wasn't 100% filled, use exact ratio!
+                        if ((!fillL || fillL.includes('⸺'))) {
+                            if (pctFound !== null && pctFound < 100 && ratioFromAmounts !== null && ratioFromAmounts > 0) {
+                                result.percentFilled = Number(ratioFromAmounts.toFixed(4));
+                                result.fillDetectedFromTable = true;
+                            } else if (pctFound !== null && pctFound < 100) {
+                                result.percentFilled = pctFound;
+                                result.fillDetectedFromTable = true;
+                            }
+                        }
+                    }
+
+                    // Count filled closing orders (detect stepped/partial close)
+                    let filledCloseCount = 0;
+                    for (let i = 0; i < orderLines.length; i++) {
+                        const nl = normKey(orderLines[i]);
+                        if (nl === normKey('بستنموقعیت') || nl === normKey('حدسود') || nl === normKey('حدضرر')) {
+                            const chunk = orderLines.slice(i, Math.min(orderLines.length, i + 7));
+                            for (const cl of chunk) {
+                                const pm = cl.match(/^(\d+(?:\.\d+)?)%$/);
+                                if (pm && NumberUtils.safeNum(pm[1], 0) > 0) {
+                                    filledCloseCount++;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    result.filledCloseOrderCount = filledCloseCount;
+                    result.isPartialClose = filledCloseCount > 1;
+                }
+
+                // 8. Parse Fees Table ("جزییات کارمزدها") for Audit Verification
+                const poolFeeL = getLineAfter(['مجموع کارمزد استخر']);
+                if (poolFeeL && !poolFeeL.includes('⸺')) {
+                    result.reportedPoolFee = NumberUtils.safeNum(poolFeeL, null);
+                }
+
+                if (feesIdx !== -1) {
+                    const feeLines = lines.slice(feesIdx);
+                    let renewalCount = 0;
+                    for (const fl of feeLines) {
+                        if (fl.includes('تمدید موقعیت')) renewalCount++;
+                        if (normKey(fl).includes(normKey('جمعکارمزدها'))) {
+                            const numM = fl.match(/([\d,]+(?:\.\d+)?)\s*$/);
+                            if (numM) result.reportedTotalFees = NumberUtils.safeNum(numM[1], null);
+                        }
+                    }
+                    result.reportedRenewalCycles = renewalCount;
+                }
+
+                // 9. Reported PnL & ROE
+                const pnlIdx = lines.findIndex(l => normKey(l).includes(normKey('سودیاضرر+بازدهیاسرمایه')) || normKey(l).includes(normKey('سودیاضرر')));
+                if (pnlIdx !== -1) {
+                    const pnlLine = lines[pnlIdx + 1];
+                    if (pnlLine && !pnlLine.includes('⸺')) {
+                        result.reportedPnL = NumberUtils.safeNum(pnlLine, 0);
+                        result.hasReportedPnL = true;
+                    }
+                    for (let i = 1; i <= 5; i++) {
+                        const line = lines[pnlIdx + i];
+                        if (line && line.includes('%')) {
+                            result.reportedROE = NumberUtils.safeNum(line, 0);
+                            break;
+                        }
+                    }
+                }
+
+                return result;
+            }
+        };
+
+        /* =========================================================
+           4. MathEngine: Pure Bitpin Margin Calculation Engine
+           ========================================================= */
+        const MathEngine = {
+            compute(state) {
+                const { base, quote, isToman } = NumberUtils.getMarketParts(state.market);
+                const G_init = Math.max(0, NumberUtils.safeNum(state.initialCollateral, 0));
+                const G_added = Math.max(0, NumberUtils.safeNum(state.addedCollateral, 0));
+                const G_total = G_init + G_added;
+
+                const C = Math.max(0, NumberUtils.safeNum(state.credit, 0));
+                const P_entry = NumberUtils.safeNum(state.entryPrice, 0);
+                const fillRatio = Math.min(100, Math.max(0, NumberUtils.safeNum(state.percentFilled, 100))) / 100;
+                const spotRate = Math.max(0, NumberUtils.safeNum(state.spotFeeRate, 0.001));
+                const cycles = Math.max(0, Math.floor(NumberUtils.safeNum(state.cycles4h, 0)));
+
+                // Official Bitpin Renewal Rate: 0.030% ONLY for Long on Toman markets; 0.018% for all others
+                const fundingRate = (isToman && state.side === 'Long') ? 0.00030 : 0.00018;
+                const fundingRatePctText = (isToman && state.side === 'Long') ? '0.030%' : '0.018%';
+
+                // Determine Target Price & Scenario Status
+                let P_target = state.simulatorActive ? NumberUtils.safeNum(state.simulatedExitPrice, 0) : NumberUtils.safeNum(state.exitPrice, 0);
+                let scenarioWarning = false;
+
+                if (!state.simulatorActive) {
+                    if (state.activeScenario === 'tp') {
+                        if (state.tpPrice > 0) P_target = state.tpPrice;
+                        else scenarioWarning = true;
+                    } else if (state.activeScenario === 'sl') {
+                        if (state.slPrice > 0) P_target = state.slPrice;
+                        else scenarioWarning = true;
+                    }
+                }
+
+                // Suspension check for active open positions lacking exit info
+                let isSuspended = false;
+                let suspensionMsg = '';
+                if (state.isPositionActive && !state.simulatorActive && state.activeScenario === 'current') {
+                    if (state.exitPrice <= 0) {
+                        isSuspended = true;
+                        suspensionMsg = 'موقعیت هنوز باز است؛ برای محاسبه، قیمت خروج فرضی وارد کنید یا شبیه‌ساز را فعال نمایید.';
+                    }
+                }
+
+                if (P_target <= 0) P_target = P_entry;
+
+                // Convert Effective Credit cleanly between Base and Quote
+                const effectiveCredit = C * fillRatio;
+                let effectiveCreditQuote = 0;
+                let effectiveCreditBase = 0;
+
+                if (state.creditUnit === 'Base') {
+                    effectiveCreditBase = effectiveCredit;
+                    effectiveCreditQuote = P_entry > 0 ? effectiveCredit * P_entry : 0;
+                } else {
+                    effectiveCreditQuote = effectiveCredit;
+                    effectiveCreditBase = P_entry > 0 ? effectiveCredit / P_entry : 0;
+                }
+
+                const V_entry = effectiveCreditQuote;
+                const entrySpotFactor = state.switchSpotEntry ? spotRate : 0;
+                const exitSpotFactor = state.switchSpotExit ? spotRate : 0;
+                const actRate = state.switchActivation ? 0.0002 : 0;
+                const fundTotalRate = state.switchDaily ? (fundingRate * cycles) : 0;
+
+                let grossPnL = 0;
+                let spotFeeEntry = 0;
+                let spotFeeExit = 0;
+                let activationFee = 0;
+                let fundingFee = 0;
+                let V_exit = 0;
+                let breakevenPrice = 0;
+                let dynamicRatio = null;
+                let dynamicLiqPrice = null;
+                let liqModeNote = '';
+
+                if (P_entry > 0 && V_entry > 0 && state.side) {
+                    spotFeeEntry = V_entry * entrySpotFactor;
+
+                    if (state.side === 'Long') {
+                        // LONG: Entry spot fee is deducted from purchased base asset immediately
+                        const V_net = V_entry * (1 - entrySpotFactor);
+                        V_exit = V_net * (P_target / P_entry);
+                        grossPnL = V_exit - V_net;
+                        spotFeeExit = V_exit * exitSpotFactor;
+                        activationFee = V_entry * actRate;
+                        fundingFee = V_entry * fundTotalRate;
+
+                        // Exact Breakeven Price for Long
+                        const denom = V_net * (1 - exitSpotFactor);
+                        if (denom > 0) {
+                            breakevenPrice = P_entry * (V_entry + activationFee + fundingFee) / denom;
+                        }
+
+                        // Commitment Ratio & Dynamic Liquidation Price
+                        if (G_total > 0) {
+                            const poolFixed = activationFee + fundingFee;
+                            dynamicRatio = (G_total - poolFixed + V_exit) / V_entry;
+
+                            const initialRatioAtEntry = (G_total + V_entry) / V_entry;
+                            if (initialRatioAtEntry > 1.055) {
+                                // Standard Bitpin threshold (Ratio = 1.05)
+                                dynamicLiqPrice = P_entry * Math.max(0, (1.05 * V_entry - G_total + poolFixed) / V_net);
+                                liqModeNote = '(آستانه 1.05)';
+                            } else {
+                                // High-leverage estimate (Equity approaches zero after exit fee)
+                                const liqDenom = V_net * (1 - exitSpotFactor);
+                                dynamicLiqPrice = liqDenom > 0 ? P_entry * Math.max(0, (V_entry - G_total + poolFixed) / liqDenom) : 0;
+                                liqModeNote = '(برآورد اهرم بالا)';
+                            }
+                        }
+                    } else if (state.side === 'Short') {
+                        // SHORT: Pool fees (0.02% + renewals) accrue in Base asset & are valued at exit price
+                        const activationFeeBase = effectiveCreditBase * actRate;
+                        const fundingFeeBase = effectiveCreditBase * fundTotalRate;
+                        const closeBaseQty = effectiveCreditBase + activationFeeBase + fundingFeeBase;
+
+                        activationFee = activationFeeBase * P_target;
+                        fundingFee = fundingFeeBase * P_target;
+                        V_exit = closeBaseQty * P_target;
+                        spotFeeExit = V_exit * exitSpotFactor;
+                        grossPnL = effectiveCreditBase * (P_entry - P_target);
+
+                        // Exact Breakeven Price for Short
+                        const denom = closeBaseQty * (1 + exitSpotFactor);
+                        if (denom > 0) {
+                            breakevenPrice = (V_entry - spotFeeEntry) / denom;
+                        }
+
+                        // Commitment Ratio & Dynamic Liquidation Price
+                        if (G_total > 0 && closeBaseQty > 0) {
+                            const assetsQuote = G_total + V_entry - spotFeeEntry;
+                            const debtAtTarget = closeBaseQty * P_target;
+                            dynamicRatio = debtAtTarget > 0 ? (assetsQuote / debtAtTarget) : null;
+
+                            const initialRatioAtEntry = (G_total + V_entry) / V_entry;
+                            if (initialRatioAtEntry > 1.055) {
+                                dynamicLiqPrice = assetsQuote / (1.05 * closeBaseQty);
+                                liqModeNote = '(آستانه 1.05)';
+                            } else {
+                                dynamicLiqPrice = assetsQuote / (closeBaseQty * (1 + exitSpotFactor));
+                                liqModeNote = '(برآورد اهرم بالا)';
+                            }
+                        }
+                    }
+                }
+
+                const totalNonShareFees = spotFeeEntry + spotFeeExit + activationFee + fundingFee;
+                const preShareProfit = grossPnL - totalNonShareFees;
+                // Verified on Dana (2659373 & 2669843): 2% pool share is taken from NET profit
+                const poolShare = (state.switchPool && preShareProfit > 0) ? (preShareProfit * 0.02) : 0;
+                const totalFees = totalNonShareFees + poolShare;
+
+                // Final PnL with Zero-Balance Liquidation Cap
+                const rawDisplayPnL = state.feeTreatment === 'net' ? (preShareProfit - poolShare) : grossPnL;
+                let finalPnL = rawDisplayPnL;
+                let isLiquidationCapped = false;
+
+                if (G_total > 0 && finalPnL < -G_total) {
+                    finalPnL = -G_total;
+                    isLiquidationCapped = true;
+                }
+
+                const netReturnWallet = Math.max(0, G_total + finalPnL);
+
+                // ROE Calculation
+                let finalROE = 0;
+                if (isLiquidationCapped) {
+                    finalROE = -100;
+                } else if (state.roeBase === 'collateral') {
+                    finalROE = G_total > 0 ? (finalPnL / G_total) * 100 : 0;
+                } else {
+                    finalROE = V_entry > 0 ? (finalPnL / V_entry) * 100 : 0;
+                }
+
+                // Effective Leverage if collateral was added or C differs from G*L
+                const effectiveLeverage = (G_total > 0 && V_entry > 0) ? (V_entry / G_total) : state.leverage;
+
+                return {
+                    base,
+                    quote,
+                    isToman,
+                    G_init,
+                    G_added,
+                    G_total,
+                    P_entry,
+                    P_target,
+                    V_entry,
+                    V_exit,
+                    effectiveCreditQuote,
+                    effectiveCreditBase,
+                    fundingRate,
+                    fundingRatePctText,
+                    cycles,
+                    grossPnL,
+                    spotFeeEntry,
+                    spotFeeExit,
+                    activationFee,
+                    fundingFee,
+                    poolShare,
+                    totalFees,
+                    finalPnL,
+                    finalROE,
+                    netReturnWallet,
+                    isLiquidationCapped,
+                    breakevenPrice,
+                    dynamicRatio,
+                    dynamicLiqPrice,
+                    liqModeNote,
+                    effectiveLeverage,
+                    isSuspended,
+                    suspensionMsg,
+                    scenarioWarning
+                };
+            }
+        };
+
+        /* =========================================================
+           5. App: Centralized State Manager & Unified UI Renderer
+           ========================================================= */
+        const App = {
+            state: null,
+            lastDanaSnapshot: null,
+            activeEdits: {},
+            lastResults: null,
+
+            createDefaultState() {
+                return {
+                    id: '',
+                    market: '',
+                    side: '',
+                    isPositionActive: false,
+                    leverage: 10,
+                    entryTimeStr: '',
+                    exitTimeStr: '',
+                    cycles4h: 0,
+                    durationLabel: '--',
+                    percentFilled: 100,
+                    fillDetectedFromTable: false,
+                    entryPrice: 0,
+                    exitPrice: 0,
+                    tpPrice: 0,
+                    slPrice: 0,
+                    liqPrice: null,
+                    initialCollateral: 0,
+                    totalCollateral: 0,
+                    addedCollateral: 0,
+                    credit: 0,
+                    creditUnit: 'Quote',
+                    autoSyncCredit: true, // G * L -> C sync flag
+                    hasReportedPnL: false,
+                    reportedPnL: 0,
+                    reportedROE: 0,
+                    reportedPoolFee: null,
+                    reportedTotalFees: null,
+                    reportedRenewalCycles: null,
+                    filledCloseOrderCount: 0,
+                    isPartialClose: false,
+
+                    spotFeeRate: 0.0010,
+                    switchSpotEntry: true,
+                    switchSpotExit: true,
+                    switchActivation: true,
+                    switchDaily: true,
+                    switchPool: true,
+                    orderType: 'Limit',
+                    activeScenario: 'current',
+                    scenarioLabel: 'برآورد خروج فعلی (دیفالت)',
+
+                    roeBase: 'collateral',
+                    feeTreatment: 'net',
+
+                    discrepancyTrackerActive: true,
+                    simulatorActive: false,
+                    simulatedExitPrice: 0,
+                    currentTheme: 'dark'
+                };
+            },
+
+            init() {
+                this.state = this.createDefaultState();
+                this.bindLiveMasks();
+
+                // Close scenario dropdown on outside click
+                window.addEventListener('click', () => {
+                    const menu = document.getElementById('customDropdownMenu');
+                    if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+                });
+
+                this.renderAll();
+            },
+
+            /**
+             * Attaches live thousand-separator formatting to every numeric input in the UI.
+             */
+            bindLiveMasks() {
+                document.querySelectorAll('[data-num-input]').forEach(el => {
+                    const isInt = el.getAttribute('data-num-input') === 'int';
+                    el.addEventListener('input', () => {
+                        NumberUtils.applyLiveCommaMask(el, isInt);
+                    });
+                });
+            },
+
+            /* --------------- Toast Helper --------------- */
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const colors = {
+                    success: 'border-emerald-500/35 bg-emerald-950/90 text-emerald-300',
+                    info: 'border-blue-500/35 bg-slate-900/95 text-blue-300',
+                    warn: 'border-amber-500/35 bg-amber-950/90 text-amber-300'
+                };
+                const toast = document.createElement('div');
+                toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-bold shadow-2xl backdrop-blur-md ${colors[type] || colors.info}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 260);
+                }, 2200);
+            },
+
+            /* --------------- Theme & Global Controls --------------- */
+            setTheme(theme) {
+                this.state.currentTheme = theme;
+                document.body.classList.toggle('light-theme', theme === 'light');
+                this.renderAll();
+            },
+
+            setRoeBase(base) {
+                this.state.roeBase = base;
+                this.renderAll();
+            },
+
+            setFeeTreatment(treatment) {
+                this.state.feeTreatment = treatment;
+                this.renderAll();
+            },
+
+            toggleDiscrepancyTracker() {
+                this.state.discrepancyTrackerActive = !this.state.discrepancyTrackerActive;
+                this.renderAll();
+            },
+
+            toggleAutoSyncCredit(e) {
+                if (e) e.stopPropagation();
+                this.state.autoSyncCredit = !this.state.autoSyncCredit;
+                if (this.state.autoSyncCredit) {
+                    this.syncCreditFromCollateralAndLeverage();
+                    this.showToast('همگام‌سازی خودکار اعتبار (ضمانت × اهرم) فعال شد', 'info');
+                } else {
+                    this.showToast('اعتبار در حالت مستقل (دستی) قرار گرفت', 'warn');
+                }
+                this.renderAll();
+            },
+
+            /**
+             * Synchronizes Credit (C) automatically from Initial Collateral (G) * Leverage (L).
+             */
+            syncCreditFromCollateralAndLeverage() {
+                const G = NumberUtils.safeNum(this.state.initialCollateral, 0);
+                const L = NumberUtils.safeNum(this.state.leverage, 0);
+                const P = NumberUtils.safeNum(this.state.entryPrice, 0);
+                if (G <= 0 || L <= 0) return;
+
+                const quoteCredit = G * L;
+                if (this.state.creditUnit === 'Base') {
+                    if (P > 0) this.state.credit = Number((quoteCredit / P).toFixed(8));
+                } else {
+                    this.state.credit = quoteCredit;
+                }
+            },
+
+            /**
+             * Converts Credit value mathematically when toggling Quote <-> Base.
+             */
+            changeCreditUnit(newUnit) {
+                const oldUnit = this.state.creditUnit;
+                if (newUnit === oldUnit) return;
+                const P = NumberUtils.safeNum(this.state.entryPrice, 0);
+                if (P > 0 && this.state.credit > 0) {
+                    if (oldUnit === 'Quote' && newUnit === 'Base') {
+                        this.state.credit = Number((this.state.credit / P).toFixed(8));
+                    } else if (oldUnit === 'Base' && newUnit === 'Quote') {
+                        this.state.credit = Number((this.state.credit * P).toFixed(4));
+                    }
+                }
+                this.state.creditUnit = newUnit;
+                this.renderAll();
+            },
+
+            /**
+             * Changes side (Long/Short) and smoothly converts credit unit without blowing up numbers.
+             */
+            changeSide(newSide) {
+                this.state.side = newSide;
+                const targetUnit = newSide === 'Short' ? 'Base' : 'Quote';
+                this.changeCreditUnit(targetUnit);
+                this.renderAll();
+            },
+
+            updateField(key, val) {
+                this.state[key] = val;
+                this.renderAll();
+            },
+
+            /**
+             * Syncs 4-hour cycles directly to the renewal row count found in Dana's fee table.
+             */
+            syncCyclesFromDana() {
+                if (this.state.reportedRenewalCycles !== null) {
+                    this.state.cycles4h = this.state.reportedRenewalCycles;
+                    this.showToast(`تعداد سیکل با جدول دانا (${this.state.cycles4h} سیکل) همگام شد`, 'success');
+                    this.renderAll();
+                }
+            },
+
+            /* --------------- Scenario Dropdown --------------- */
+            toggleScenarioMenu(e) {
+                e.stopPropagation();
+                document.getElementById('customDropdownMenu').classList.toggle('hidden');
+            },
+
+            selectScenario(scenario, label) {
+                this.state.activeScenario = scenario;
+                this.state.scenarioLabel = label;
+                if (this.state.simulatorActive && scenario !== 'current') {
+                    this.state.simulatorActive = false;
+                }
+                document.getElementById('customDropdownMenu').classList.add('hidden');
+                this.renderAll();
+            },
+
+            /* --------------- Raw Dana Input Parsing --------------- */
+            handleRawInput() {
+                try {
+                    const rawText = document.getElementById('rawTextarea').value;
+                    if (!rawText.trim()) return;
+
+                    const parsed = DanaParser.parse(rawText);
+
+                    // Preserve user UI preferences across pastes, wipe all previous position state cleanly!
+                    const prevPrefs = {
+                        currentTheme: this.state.currentTheme,
+                        roeBase: this.state.roeBase,
+                        feeTreatment: this.state.feeTreatment,
+                        discrepancyTrackerActive: this.state.discrepancyTrackerActive,
+                        spotFeeRate: this.state.spotFeeRate
+                    };
+
+                    this.state = {
+                        ...this.createDefaultState(),
+                        ...prevPrefs,
+                        ...parsed,
+                        // Keep exact Dana credit on paste, while keeping autoSync ready for manual G/L edits
+                        autoSyncCredit: true,
+                        switchSpotExit: !parsed.isPositionActive,
+                        simulatedExitPrice: parsed.exitPrice > 0 ? parsed.exitPrice : parsed.entryPrice
+                    };
+
+                    // Calculate cycles using verified Math.floor
+                    const timeInfo = DateUtils.computeCyclesAndDuration(
+                        this.state.entryTimeStr,
+                        this.state.exitTimeStr,
+                        this.state.isPositionActive
+                    );
+                    this.state.cycles4h = timeInfo.cycles;
+                    this.state.durationLabel = timeInfo.durationLabel;
+
+                    // Dana error banner
+                    if (parsed.errorAlert) this.showDanaError(parsed.errorAlert);
+                    else this.dismissDanaError();
+
+                    // Save snapshot for one-click Restore
+                    this.lastDanaSnapshot = JSON.parse(JSON.stringify(this.state));
+
+                    this.renderAll();
+                } catch (err) {
+                    console.error('Parser error:', err);
+                }
+            },
+
+            restoreDanaSnapshot() {
+                if (!this.lastDanaSnapshot) return;
+                const theme = this.state.currentTheme;
+                this.state = JSON.parse(JSON.stringify(this.lastDanaSnapshot));
+                this.state.currentTheme = theme;
+                this.state.simulatorActive = false;
+                this.showToast('مقادیر دقیق داشبورد دانا بازیابی شد', 'success');
+                this.renderAll();
+            },
+
+            clearAll() {
+                const theme = this.state.currentTheme;
+                this.state = this.createDefaultState();
+                this.state.currentTheme = theme;
+                this.lastDanaSnapshot = null;
+                this.activeEdits = {};
+                document.getElementById('rawTextarea').value = '';
+                this.dismissDanaError();
+                this.showToast('تمامی فیلدها پاک‌سازی شدند', 'info');
+                this.renderAll();
+            },
+
+            showDanaError(msg) {
+                document.getElementById('danaErrorText').textContent = msg;
+                document.getElementById('danaErrorContainer').classList.remove('hidden');
+            },
+
+            dismissDanaError() {
+                document.getElementById('danaErrorContainer').classList.add('hidden');
+            },
+
+            /* --------------- Inline Editing with Live Commas --------------- */
+            activateEdit(key) {
+                if (this.activeEdits[key]) return;
+                this.activeEdits[key] = true;
+                const viewEl = document.getElementById(`view-${key}`);
+                const editEl = document.getElementById(`edit-${key}`);
+                if (!viewEl || !editEl) return;
+
+                // Populate formatted value before showing input
+                const numericFields = [
+                    'leverage', 'entryPrice', 'exitPrice', 'tpPrice', 'slPrice',
+                    'liqPrice', 'initialCollateral', 'addedCollateral', 'credit', 'percentFilled', 'cycles4h'
+                ];
+                if (numericFields.includes(key)) {
+                    const val = this.state[key];
+                    editEl.value = (val !== null && val !== undefined && val !== '') ? NumberUtils.formatWithCommas(val, 8) : '';
+                } else {
+                    editEl.value = this.state[key] || '';
+                }
+
+                viewEl.classList.add('hidden');
+                editEl.classList.remove('hidden');
+                editEl.focus();
+                if (editEl.select) editEl.select();
+            },
+
+            deactivateEdit(key) {
+                if (!this.activeEdits[key]) return;
+                this.activeEdits[key] = false;
+                const viewEl = document.getElementById(`view-${key}`);
+                const editEl = document.getElementById(`edit-${key}`);
+                if (!viewEl || !editEl) return;
+
+                const rawVal = editEl.value;
+                const numericKeys = ['leverage', 'entryPrice', 'exitPrice', 'tpPrice', 'slPrice', 'initialCollateral', 'addedCollateral', 'credit', 'percentFilled', 'cycles4h'];
+
+                if (numericKeys.includes(key)) {
+                    let num = NumberUtils.safeNum(rawVal, 0);
+                    if (key === 'percentFilled') num = Math.min(100, Math.max(0, num));
+                    if (key === 'cycles4h') num = Math.max(0, Math.floor(num));
+                    if (key === 'addedCollateral') num = Math.max(0, num);
+                    if (key === 'initialCollateral') num = Math.max(0, num);
+                    this.state[key] = num;
+                } else if (key === 'liqPrice') {
+                    this.state.liqPrice = rawVal.trim() !== '' ? NumberUtils.safeNum(rawVal, null) : null;
+                } else if (key === 'market') {
+                    this.state.market = rawVal.replace(/\s+/g, '').toUpperCase();
+                } else {
+                    this.state[key] = rawVal.trim();
+                }
+
+                // Smart Dependency Syncing
+                if (key === 'initialCollateral' || key === 'leverage') {
+                    this.state.totalCollateral = this.state.initialCollateral + this.state.addedCollateral;
+                    if (this.state.autoSyncCredit) {
+                        this.syncCreditFromCollateralAndLeverage();
+                    }
+                } else if (key === 'addedCollateral') {
+                    this.state.totalCollateral = this.state.initialCollateral + this.state.addedCollateral;
+                } else if (key === 'entryPrice' && this.state.autoSyncCredit && this.state.creditUnit === 'Base') {
+                    this.syncCreditFromCollateralAndLeverage();
+                } else if (key === 'credit') {
+                    // User manually overrode C -> pause auto-sync so their custom C isn't overwritten
+                    this.state.autoSyncCredit = false;
+                } else if (key === 'exitPrice' && this.state.exitPrice > 0) {
+                    this.state.isPositionActive = false;
+                    this.state.switchSpotExit = true;
+                } else if (key === 'entryTimeStr' || key === 'exitTimeStr') {
+                    const timeInfo = DateUtils.computeCyclesAndDuration(
+                        this.state.entryTimeStr,
+                        this.state.exitTimeStr,
+                        this.state.isPositionActive
+                    );
+                    this.state.cycles4h = timeInfo.cycles;
+                    this.state.durationLabel = timeInfo.durationLabel;
+                } else if (key === 'percentFilled') {
+                    this.state.fillDetectedFromTable = false;
+                }
+
+                viewEl.classList.remove('hidden');
+                editEl.classList.add('hidden');
+                this.renderAll();
+            },
+
+            handleEditKey(event, key) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    this.deactivateEdit(key);
+                } else if (event.key === 'Escape') {
+                    this.activeEdits[key] = false;
+                    document.getElementById(`view-${key}`).classList.remove('hidden');
+                    document.getElementById(`edit-${key}`).classList.add('hidden');
+                    this.renderAll();
+                }
+            },
+
+            fillCurrentPcTime(e) {
+                e.stopPropagation();
+                this.state.exitTimeStr = DateUtils.nowJalaliString();
+                this.state.isPositionActive = false;
+                this.state.switchSpotExit = true;
+                const timeInfo = DateUtils.computeCyclesAndDuration(this.state.entryTimeStr, this.state.exitTimeStr, false);
+                this.state.cycles4h = timeInfo.cycles;
+                this.state.durationLabel = timeInfo.durationLabel;
+                this.showToast('زمان فعلی سیستم ثبت و سیکل‌ها به‌روز شد', 'info');
+                this.renderAll();
+            },
+
+            /* --------------- Dynamic Simulator --------------- */
+            toggleSimulator(active) {
+                this.state.simulatorActive = active;
+                if (active) {
+                    const basePrice = this.state.exitPrice > 0 ? this.state.exitPrice : this.state.entryPrice;
+                    this.state.simulatedExitPrice = basePrice > 0 ? basePrice : 0;
+                    this.state.activeScenario = 'current';
+                    this.state.scenarioLabel = 'برآورد خروج فعلی (دیفالت)';
+                } else {
+                    this.state.simulatedExitPrice = this.state.exitPrice;
+                }
+                this.renderAll();
+            },
+
+            updateSimulatedPrice(val) {
+                this.state.simulatedExitPrice = NumberUtils.safeNum(val, 0);
+                this.renderAll(true);
+            },
+
+            updateSimulatedPriceManual(inputEl) {
+                NumberUtils.applyLiveCommaMask(inputEl, false);
+                this.state.simulatedExitPrice = NumberUtils.safeNum(inputEl.value, 0);
+                this.renderAll(false, true);
+            },
+
+            jumpSimulatorTo(target) {
+                if (this.state.entryPrice <= 0) return;
+                const res = this.lastResults || MathEngine.compute(this.state);
+                let price = this.state.entryPrice;
+                if (target === 'breakeven' && res.breakevenPrice > 0) price = res.breakevenPrice;
+                else if (target === 'tp' && this.state.tpPrice > 0) price = this.state.tpPrice;
+                else if (target === 'sl' && this.state.slPrice > 0) price = this.state.slPrice;
+                else if (target === 'entry') price = this.state.entryPrice;
+
+                this.state.simulatorActive = true;
+                this.state.simulatedExitPrice = price;
+                this.renderAll();
+            },
+
+            /* --------------- Clipboard Helpers (Modern API + Fallback) --------------- */
+            async copyText(text, successMsg) {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(text);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                    }
+                    this.showToast(successMsg, 'success');
+                } catch (_) {
+                    this.showToast('کپی با خطا مواجه شد', 'warn');
+                }
+            },
+
+            copyAiContext() {
+                const str = document.getElementById('aiContextString').textContent;
+                if (str && str !== 'ID:--|Mkt:--|Side:--') {
+                    this.copyText(str, 'کانتکست فشرده با موفقیت کپی شد');
+                }
+            },
+
+            copyPersianReport() {
+                const s = this.state;
+                const r = this.lastResults;
+                if (!r || !s.market) {
+                    this.showToast('ابتدا اطلاعات یک موقعیت را وارد کنید', 'warn');
+                    return;
+                }
+                const fm = (v, isP = false) => NumberUtils.formatMoney(v, s.market, isP);
+                const sideFa = s.side === 'Long' ? 'خرید (لانگ)' : 'فروش (شورت)';
+                const lines = [
+                    `📊 گزارش محاسبات معامله تعهدی ${s.id ? `#${s.id}` : ''}`,
+                    `• بازار و جهت: ${s.market} | ${sideFa} | اهرم ${s.leverage}x`,
+                    `• قیمت ورود: ${fm(r.P_entry, true)} ${r.quote} | قیمت خروج: ${fm(r.P_target, true)} ${r.quote}`,
+                    `• ضمانت کل: ${fm(r.G_total)} ${r.quote}${r.G_added > 0 ? ` (شامل +${fm(r.G_added)} افزایش ضمانت)` : ''}`,
+                    `• حجم موثر ورود: ${fm(r.V_entry)} ${r.quote} (${s.percentFilled}%)`,
+                    `• تغییرات ناخالص چارت: ${fm(r.grossPnL)} ${r.quote}`,
+                    `• ریز کارمزدها: ورود ${fm(r.spotFeeEntry)} + خروج ${fm(r.spotFeeExit)} + بازکردن ${fm(r.activationFee)} + تمدید (${r.cycles} سیکل) ${fm(r.fundingFee)} + سهم سود ${fm(r.poolShare)} = ${fm(r.totalFees)} ${r.quote}`,
+                    `• سود/زیان خالص نهایی: ${fm(r.finalPnL)} ${r.quote} (${r.finalROE.toFixed(2)}%)`,
+                    `• دریافتی نهایی کیف پول: ${fm(r.netReturnWallet)} ${r.quote}`
+                ];
+                this.copyText(lines.join('\n'), 'گزارش فارسی کامل در کلیپ‌بورد کپی شد');
+            },
+
+            /* --------------- Unified Renderer (Single Source of Truth) --------------- */
+            renderAll(fromSlider = false, fromManualSim = false) {
+                try {
+                    const s = this.state;
+                    const r = MathEngine.compute(s);
+                    this.lastResults = r;
+                    const fm = (v, isP = false) => NumberUtils.formatMoney(v, s.market, isP);
+
+                    // 1. Theme & Sticky Control Pills
+                    const setPill = (id, active, colorClass) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        el.className = active
+                            ? `px-3 py-1.5 rounded-lg text-xs font-black transition-all pill-btn-active ${colorClass}`
+                            : `px-3 py-1.5 rounded-lg text-xs font-black transition-all t-subtle hover:t-main`;
+                    };
+                    const setThemeBtn = (id, active, activeColor) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        el.className = active
+                            ? `px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 pill-btn-active ${activeColor}`
+                            : `px-2.5 py-1 rounded-lg text-xs font-black transition-all flex items-center gap-1 t-subtle`;
+                    };
+                    setThemeBtn('themeDarkBtn', s.currentTheme === 'dark', 'text-blue-400');
+                    setThemeBtn('themeLightBtn', s.currentTheme === 'light', 'text-amber-600');
+                    setPill('roeBaseG', s.roeBase === 'collateral', 'text-blue-400');
+                    setPill('roeBaseV', s.roeBase === 'volume', 'text-blue-400');
+                    setPill('feeTreatmentNet', s.feeTreatment === 'net', 'text-emerald-400');
+                    setPill('feeTreatmentGross', s.feeTreatment === 'gross', 'text-emerald-400');
+
+                    // Sync Selects & Checkboxes from State
+                    document.getElementById('orderType').value = s.orderType;
+                    document.getElementById('creditUnit').value = s.creditUnit;
+                    document.getElementById('feeTierSelector').value = s.spotFeeRate.toString();
+                    document.getElementById('switchSpotEntry').checked = s.switchSpotEntry;
+                    document.getElementById('switchSpotExit').checked = s.switchSpotExit;
+                    document.getElementById('switchActivation').checked = s.switchActivation;
+                    document.getElementById('switchDaily').checked = s.switchDaily;
+                    document.getElementById('switchPool').checked = s.switchPool;
+                    document.getElementById('simulatorToggle').checked = s.simulatorActive;
+                    document.getElementById('customDropdownSelected').textContent = s.scenarioLabel;
+                    document.getElementById('restoreDanaBtn').classList.toggle('hidden', !this.lastDanaSnapshot);
+
+                    // Auto-Sync Credit Lock UI
+                    const syncBtn = document.getElementById('creditSyncToggleBtn');
+                    const syncGlobal = document.getElementById('autoSyncGlobalPill');
+                    if (s.autoSyncCredit) {
+                        syncBtn.textContent = '🔗 همگام G×L';
+                        syncBtn.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-md border bg-cyan-500/15 text-cyan-400 border-cyan-500/30';
+                        syncGlobal.textContent = '🔗 همگام‌سازی G×L فعال';
+                        syncGlobal.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/25';
+                    } else {
+                        syncBtn.textContent = '🔓 اعتبار دستی';
+                        syncBtn.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-md border surface-badge t-subtle';
+                        syncGlobal.textContent = '🔓 اعتبار مستقل (دستی)';
+                        syncGlobal.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold surface-badge t-subtle border';
+                    }
+
+                    // 2. Smart Detection Badges Bar
+                    const smartBar = document.getElementById('smartBadgesBar');
+                    const badges = [];
+                    if (r.G_added > 0) {
+                        badges.push(`<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">🛡️ افزایش ضمانت تشخیص داده شد: <span class="num-ltr">+${fm(r.G_added)}</span> ${r.quote} (اهرم موثر: <span class="num-ltr">${r.effectiveLeverage.toFixed(1)}x</span>)</span>`);
+                    }
+                    if (s.percentFilled < 99.99) {
+                        badges.push(`<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">📦 سفارش ورود نیمه‌پرشده: <span class="num-ltr">${s.percentFilled}%</span>${s.fillDetectedFromTable ? ' (استخراج خودکار از جدول سفارش‌ها)' : ''}</span>`);
+                    }
+                    if (s.isPartialClose) {
+                        badges.push(`<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">🪜 بستن پله‌ای (${s.filledCloseOrderCount} سفارش پرشده) — ممکن است اختلاف جزئی تمدید ایجاد کند</span>`);
+                    }
+                    if (s.reportedRenewalCycles !== null && s.reportedRenewalCycles !== r.cycles) {
+                        badges.push(`<button type="button" onclick="App.syncCyclesFromDana()" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-purple-500/15 hover:bg-purple-500/25 text-purple-400 border border-purple-500/30 transition-colors cursor-pointer">⏱️ سیکل جدول دانا: ${s.reportedRenewalCycles} (زمانی: ${r.cycles}) — کلیک برای همگام‌سازی</button>`);
+                    }
+                    if (badges.length > 0) {
+                        smartBar.innerHTML = badges.join('');
+                        smartBar.classList.remove('hidden');
+                    } else {
+                        smartBar.innerHTML = '';
+                        smartBar.classList.add('hidden');
+                    }
+
+                    // 3. Matrix Variable Cards
+                    const setText = (id, text) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = text;
+                    };
+
+                    setText('view-id', s.id || '--');
+                    setText('view-market', s.market || '--');
+                    setText('view-entryTimeStr', s.entryTimeStr || '--');
+                    setText('view-leverage', s.leverage ? `${s.leverage}x` : '--');
+                    const effLevEl = document.getElementById('effectiveLevHint');
+                    if (r.G_added > 0 || (r.G_total > 0 && Math.abs(r.effectiveLeverage - s.leverage) > 0.25)) {
+                        effLevEl.textContent = `اهرم موثر: ${r.effectiveLeverage.toFixed(1)}x`;
+                        effLevEl.classList.remove('hidden');
+                    } else {
+                        effLevEl.classList.add('hidden');
+                    }
+
+                    const exitTimeView = document.getElementById('view-exitTimeStr');
+                    if (s.isPositionActive && !s.exitTimeStr) {
+                        exitTimeView.innerHTML = `<span class="text-amber-500 text-[10px] font-bold">⚠️ موقعیت باز (کلیک ⏰)</span>`;
+                    } else {
+                        exitTimeView.textContent = s.exitTimeStr || '--';
+                    }
+
+                    setText('view-cycles4h', `${r.cycles} سیکل (۴h)`);
+                    setText('durationHint', s.durationLabel !== '--' ? `مدت: ${s.durationLabel}` : 'مبنای ۴ ساعت کامل');
+
+                    setText('view-percentFilled', `${Number(s.percentFilled.toFixed(2))}%`);
+                    const fillHint = document.getElementById('fillSourceHint');
+                    if (s.fillDetectedFromTable) {
+                        fillHint.textContent = 'خوانده‌شده از جدول سفارش';
+                        fillHint.classList.remove('hidden');
+                    } else {
+                        fillHint.classList.add('hidden');
+                    }
+
+                    setText('view-entryPrice', s.entryPrice > 0 ? fm(s.entryPrice, true) : '--');
+
+                    const exitPriceView = document.getElementById('view-exitPrice');
+                    if (s.isPositionActive && s.exitPrice <= 0 && !s.simulatorActive) {
+                        exitPriceView.innerHTML = `<span class="text-amber-500 text-[10px] font-bold">⚠️ منتظر قیمت خروج</span>`;
+                    } else {
+                        exitPriceView.textContent = s.exitPrice > 0 ? fm(s.exitPrice, true) : '--';
+                    }
+
+                    setText('view-tpPrice', s.tpPrice > 0 ? fm(s.tpPrice, true) : '0.00');
+                    setText('view-slPrice', s.slPrice > 0 ? fm(s.slPrice, true) : '0.00');
+                    setText('view-liqPrice', s.liqPrice !== null ? fm(s.liqPrice, true) : '⸺');
+                    setText('view-initialCollateral', s.initialCollateral > 0 ? fm(s.initialCollateral) : '--');
+                    setText('view-addedCollateral', fm(s.addedCollateral));
+                    setText('totalCollateralHint', `کل ضمانت: ${r.G_total > 0 ? fm(r.G_total) : '--'}`);
+                    setText('view-side', s.side === 'Long' ? 'لانگ / خرید 🟢' : (s.side === 'Short' ? 'شورت / فروش 🔴' : '--'));
+
+                    // Percentage Diff Badges on Prices
+                    this.renderPriceDiffBadge(s.simulatorActive ? s.simulatedExitPrice : s.exitPrice, 'badge-exitPrice');
+                    this.renderPriceDiffBadge(s.tpPrice, 'badge-tpPrice');
+                    this.renderPriceDiffBadge(s.slPrice, 'badge-slPrice');
+                    this.renderPriceDiffBadge(s.liqPrice, 'badge-liqPrice');
+
+                    // Credit Box C Formatting (Consistent with state.creditUnit)
+                    if (s.creditUnit === 'Base') {
+                        setText('creditCurrencyPrefix', r.base);
+                        setText('creditCurrencyUnit', '');
+                        setText('view-credit', s.credit > 0 ? NumberUtils.formatBaseQty(s.credit) : '--');
+                        setText('creditTwinDisplay', r.V_entry > 0 ? `(ارزش ورود: ${fm(r.V_entry)} ${r.quote})` : '');
+                    } else {
+                        setText('creditCurrencyPrefix', '');
+                        setText('creditCurrencyUnit', r.quote);
+                        setText('view-credit', s.credit > 0 ? fm(s.credit) : '--');
+                        setText('creditTwinDisplay', r.effectiveCreditBase > 0 ? `(معادل ${NumberUtils.formatBaseQty(r.effectiveCreditBase)} ${r.base})` : '');
+                    }
+
+                    // 4. Fee Bill & Dynamic Rate Labels
+                    const spotPctStr = (s.spotFeeRate * 100).toFixed(s.spotFeeRate * 1000 % 1 === 0 ? 2 : 3);
+                    setText('spotEntryLabel', `کارمزد ورود اسپات (${spotPctStr}% V):`);
+                    setText('spotExitLabel', `کارمزد خروج اسپات (${spotPctStr}% خروج):`);
+                    setText('activationBasisNote', s.side === 'Short' ? 'مبنای ارز پایه در قیمت خروج' : 'مبنای اعتبار موثر');
+                    setText('fundingFeeHeaderLabel', `تمدید سیکلی (${r.fundingRatePctText} / ۴ساعت):`);
+                    setText('feeDailyDays', `${r.cycles} سیکل ۴ ساعته تکمیل‌شده${s.side === 'Short' && r.isToman ? ' (نرخ شورت تومانی)' : ''}`);
+
+                    const setPctG = (id, amt) => {
+                        setText(id, r.G_total > 0 ? `${((amt / r.G_total) * 100).toFixed(2)}% G` : '--% G');
+                    };
+                    setPctG('pctGSpotEntry', r.spotFeeEntry);
+                    setPctG('pctGSpotExit', r.spotFeeExit);
+                    setPctG('pctGActivation', r.activationFee);
+                    setPctG('pctGFunding', r.fundingFee);
+                    setPctG('pctGPoolShare', r.poolShare);
+
+                    setText('feeSpotEntryValue', fm(r.spotFeeEntry));
+                    setText('feeSpotExitValue', fm(r.spotFeeExit));
+                    setText('feeActivationValue', fm(r.activationFee));
+                    setText('feeDailyValue', fm(r.fundingFee));
+                    setText('feePoolShareValue', fm(r.poolShare));
+                    setText('totalFeesSum', fm(r.totalFees));
+                    setText('feeCurrencyLabel', r.quote);
+                    setText('terminalCurrencyLabel', r.quote);
+
+                    setText('feePctGLabel', r.G_total > 0 ? `٪ نسبت به ضمانت: ${((r.totalFees / r.G_total) * 100).toFixed(2)}%` : '٪ نسبت به ضمانت: --');
+                    setText('feePctVLabel', r.V_entry > 0 ? `٪ نسبت به حجم: ${((r.totalFees / r.V_entry) * 100).toFixed(2)}%` : '٪ نسبت به حجم: --');
+
+                    // 5. Grand Terminal Output
+                    document.getElementById('scenarioWarningFrame').classList.toggle('hidden', !r.scenarioWarning);
+                    setText('totalVolumeValue', r.V_entry > 0 ? fm(r.V_entry) : '--');
+                    setText('initialCollateralTerminalValue', r.G_total > 0 ? fm(r.G_total) : '--');
+                    setText('grossPnLValue', r.V_entry > 0 ? fm(r.grossPnL) : '--');
+
+                    const netReturnEl = document.getElementById('netReturnWalletValue');
+                    netReturnEl.textContent = r.G_total > 0 ? fm(r.netReturnWallet) : '--';
+                    netReturnEl.className = r.netReturnWallet >= r.G_total
+                        ? 'font-bold text-emerald-400 mt-1 num-ltr'
+                        : 'font-bold text-rose-400 mt-1 num-ltr';
+
+                    setText('terminalPnLTitle', s.feeTreatment === 'net' ? 'سود یا زیان خالص نهایی' : 'تغییرات ناخالص چارت (بدون کارمزد)');
+                    setText('terminalRoeBaseLabel', s.roeBase === 'collateral' ? 'نسبت به کل ضمانت (G)' : 'نسبت به کل حجم ورود (V)');
+                    document.getElementById('liqCappedBadge').classList.toggle('hidden', !r.isLiquidationCapped);
+
+                    // Breakeven Price Display
+                    if (r.breakevenPrice > 0 && r.P_entry > 0) {
+                        setText('breakevenPriceValue', `${fm(r.breakevenPrice, true)} ${r.quote}`);
+                        const bePct = ((r.breakevenPrice - r.P_entry) / r.P_entry) * 100;
+                        setText('breakevenDiffBadge', `(${bePct >= 0 ? '+' : ''}${bePct.toFixed(2)}%)`);
+                    } else {
+                        setText('breakevenPriceValue', '--');
+                        setText('breakevenDiffBadge', '');
+                    }
+
+                    // Direction Badge
+                    const termDir = document.getElementById('terminalDirectionLabel');
+                    if (s.side) {
+                        const statusTxt = s.isPositionActive ? 'فعال' : 'بسته شده';
+                        termDir.textContent = s.side === 'Long'
+                            ? `موقعیت لانگ / خرید 🟢 (${statusTxt})`
+                            : `موقعیت شورت / فروش 🔴 (${statusTxt})`;
+                        termDir.className = s.side === 'Long'
+                            ? 'px-2.5 py-1 text-[10px] font-black rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400'
+                            : 'px-2.5 py-1 text-[10px] font-black rounded-lg bg-rose-500/15 border border-rose-500/25 text-rose-400';
+                    } else {
+                        termDir.textContent = 'پوزیشن بارگذاری نشده';
+                        termDir.className = 'px-2.5 py-1 text-[10px] font-black rounded-lg border surface-badge t-subtle';
+                    }
+
+                    // Terminal Main Numbers & Aura
+                    const termCard = document.getElementById('roeTerminal');
+                    const termGlow = document.getElementById('terminalGlow');
+                    const termPnL = document.getElementById('terminalPnL');
+                    const termROE = document.getElementById('terminalROE');
+
+                    if (r.isSuspended) {
+                        document.getElementById('terminalMainMathNodes').classList.add('hidden');
+                        const suspEl = document.getElementById('terminalSuspensionBlock');
+                        suspEl.classList.remove('hidden');
+                        suspEl.innerHTML = `
+                            <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-2xl font-black mb-3">⚠️</div>
+                            <h3 class="text-amber-400 font-black text-sm">محاسبات خروج در وضعیت تعلیق</h3>
+                            <p class="text-[11px] t-muted font-bold mt-1.5 max-w-sm leading-relaxed">${r.suspensionMsg}</p>
+                        `;
+                        termCard.className = 'lg:col-span-7 glass-panel p-6 rounded-2xl relative flex flex-col justify-between min-h-[340px] border border-amber-500/35';
+                        termGlow.className = 'absolute -inset-1 bg-gradient-to-r from-amber-500/10 to-transparent rounded-2xl blur-xl pointer-events-none';
+                    } else {
+                        document.getElementById('terminalMainMathNodes').classList.remove('hidden');
+                        document.getElementById('terminalSuspensionBlock').classList.add('hidden');
+
+                        const hasData = r.V_entry > 0;
+                        termPnL.textContent = hasData ? fm(r.finalPnL) : '--';
+                        termROE.textContent = hasData ? `${r.finalROE.toFixed(2)}%` : '-- %';
+
+                        if (hasData && r.finalPnL > 0) {
+                            termPnL.className = 'text-3xl md:text-4xl font-black text-cyberGreen num-ltr transition-all';
+                            termROE.className = 'text-3xl md:text-4xl font-black text-cyberGreen num-ltr transition-all';
+                            termCard.className = 'lg:col-span-7 glass-panel p-6 rounded-2xl relative flex flex-col justify-between aura-profit min-h-[340px]';
+                            termGlow.className = 'absolute -inset-1 bg-gradient-to-r from-emerald-500/10 to-blue-500/5 rounded-2xl blur-xl pointer-events-none';
+                        } else if (hasData && r.finalPnL < 0) {
+                            termPnL.className = 'text-3xl md:text-4xl font-black text-cyberRed num-ltr transition-all';
+                            termROE.className = 'text-3xl md:text-4xl font-black text-cyberRed num-ltr transition-all';
+                            termCard.className = 'lg:col-span-7 glass-panel p-6 rounded-2xl relative flex flex-col justify-between aura-loss min-h-[340px]';
+                            termGlow.className = 'absolute -inset-1 bg-gradient-to-r from-rose-500/10 to-orange-500/5 rounded-2xl blur-xl pointer-events-none';
+                        } else {
+                            termPnL.className = 'text-3xl md:text-4xl font-black t-main num-ltr transition-all';
+                            termROE.className = 'text-3xl md:text-4xl font-black t-main num-ltr transition-all';
+                            termCard.className = 'lg:col-span-7 glass-panel p-6 rounded-2xl relative flex flex-col justify-between min-h-[340px]';
+                            termGlow.className = 'absolute -inset-1 bg-transparent rounded-2xl blur-xl pointer-events-none';
+                        }
+                    }
+
+                    // 6. Discrepancy Tracker (Fixed Sync + Signed Diff + Fee Audit)
+                    this.renderDiscrepancyTracker(r, fm);
+
+                    // 7. Simulator Slider & Risk Indicators
+                    this.renderSimulator(r, fm, fromSlider, fromManualSim);
+
+                    // 8. AI Compact Context String
+                    const ctxEl = document.getElementById('aiContextString');
+                    if (s.id || s.market) {
+                        ctxEl.textContent = `ID:${s.id || '--'}|Mkt:${s.market || '--'}|Side:${s.side || '--'}|Lev:${s.leverage}x|G:${r.G_total}|C:${s.credit}|Fill:${s.percentFilled}%|P_in:${r.P_entry}|P_out:${r.P_target}|Cyc:${r.cycles}|PnL:${Math.round(r.finalPnL)}|ROE:${r.finalROE.toFixed(2)}%`;
+                    } else {
+                        ctxEl.textContent = 'ID:--|Mkt:--|Side:--';
+                    }
+                } catch (err) {
+                    console.error('Render error:', err);
+                }
+            },
+
+            renderPriceDiffBadge(targetPrice, badgeId) {
+                const badge = document.getElementById(badgeId);
+                if (!badge) return;
+                const entry = NumberUtils.safeNum(this.state.entryPrice, 0);
+                if (entry <= 0 || !targetPrice || targetPrice <= 0) {
+                    badge.textContent = '--';
+                    badge.className = 'text-[10px] font-bold mt-0.5 num-ltr t-subtle';
+                    return;
+                }
+                const diffPct = this.state.side === 'Short'
+                    ? ((entry - targetPrice) / entry) * 100
+                    : ((targetPrice - entry) / entry) * 100;
+                badge.textContent = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%`;
+                badge.className = diffPct >= 0
+                    ? 'text-[10px] font-bold mt-0.5 num-ltr text-cyberGreen'
+                    : 'text-[10px] font-bold mt-0.5 num-ltr text-cyberRed';
+            },
+
+            renderDiscrepancyTracker(r, fm) {
+                const s = this.state;
+                const toggleBtn = document.getElementById('discrepancyToggleBtn');
+                const badge = document.getElementById('discrepancyBadge');
+                const detailsBox = document.getElementById('discrepancyDetails');
+
+                // Always keep button appearance strictly synced with state
+                if (s.discrepancyTrackerActive) {
+                    toggleBtn.textContent = '🟢 روشن';
+                    toggleBtn.className = 'text-[10px] font-bold px-2 py-0.5 rounded-lg border transition-all bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                } else {
+                    toggleBtn.textContent = '⚪ خاموش';
+                    toggleBtn.className = 'text-[10px] font-bold px-2 py-0.5 rounded-lg border transition-all surface-badge t-subtle';
+                    badge.textContent = 'موتور خاموش';
+                    badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold border surface-badge t-subtle';
+                    detailsBox.classList.add('hidden');
+                    return;
+                }
+
+                if (!s.hasReportedPnL) {
+                    badge.textContent = 'فاقد گزارش دانا';
+                    badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold border surface-badge t-subtle';
+                    detailsBox.classList.add('hidden');
+                    return;
+                }
+
+                if (s.simulatorActive || s.activeScenario !== 'current' || r.isSuspended || s.feeTreatment !== 'net') {
+                    badge.textContent = s.simulatorActive ? 'حالت شبیه‌ساز' : (s.activeScenario !== 'current' ? 'سناریوی TP/SL' : 'حالت مقایسه غیرفعال');
+                    badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold border surface-badge t-muted';
+                    detailsBox.classList.add('hidden');
+                    return;
+                }
+
+                const signedDiff = r.finalPnL - s.reportedPnL;
+                const absDiff = Math.abs(signedDiff);
+                const tolerance = r.isToman ? 50 : 0.02;
+
+                if (absDiff <= tolerance) {
+                    badge.textContent = 'تراز ۱۰۰٪ با دانا ✓';
+                    badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                } else {
+                    const sign = signedDiff > 0 ? '+' : '';
+                    badge.innerHTML = `اختلاف: <span class="num-ltr">${sign}${fm(signedDiff)}</span> ${r.quote}`;
+                    badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                }
+
+                // Show Audit Breakdown
+                detailsBox.classList.remove('hidden');
+                document.getElementById('auditDanaPnl').textContent = `${fm(s.reportedPnL)} ${r.quote} (${s.reportedROE}%)`;
+
+                const feesRow = document.getElementById('auditFeesRow');
+                if (s.reportedTotalFees !== null) {
+                    const feeDiff = r.totalFees - s.reportedTotalFees;
+                    const fSign = feeDiff > 0 ? '+' : '';
+                    document.getElementById('auditFeesDiff').textContent = `${fSign}${fm(feeDiff)} ${r.quote}`;
+                    feesRow.classList.remove('hidden');
+                } else {
+                    feesRow.classList.add('hidden');
+                }
+            },
+
+            renderSimulator(r, fm, fromSlider, fromManualSim) {
+                const s = this.state;
+                const slider = document.getElementById('simulatorSlider');
+                const manual = document.getElementById('simulatorManualInput');
+                const displayVal = document.getElementById('simulatorDisplayValue');
+                const pctBadge = document.getElementById('simulatorPctBadge');
+                const liqLabel = document.getElementById('dynLiqPriceLabel');
+                const liqNote = document.getElementById('dynLiqModeBadge');
+                const ratioLabel = document.getElementById('dynRatioLabel');
+
+                // Dynamic slider range & precision step (fixes sub-dollar USDT coins!)
+                if (r.P_entry > 0) {
+                    const minP = r.P_entry * 0.5;
+                    const maxP = r.P_entry * 1.5;
+                    const rawStep = (maxP - minP) / 1000;
+                    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+                    const niceStep = Math.max(1e-8, mag);
+
+                    slider.min = minP;
+                    slider.max = maxP;
+                    slider.step = niceStep;
+                }
+
+                if (s.simulatorActive) {
+                    slider.removeAttribute('disabled');
+                    slider.classList.remove('opacity-25', 'cursor-not-allowed');
+                    manual.removeAttribute('disabled');
+                } else {
+                    slider.setAttribute('disabled', 'true');
+                    slider.classList.add('opacity-25', 'cursor-not-allowed');
+                    manual.setAttribute('disabled', 'true');
+                }
+
+                const shownPrice = r.P_target;
+                if (!fromSlider && shownPrice > 0) slider.value = shownPrice;
+                if (!fromManualSim) manual.value = shownPrice > 0 ? NumberUtils.formatWithCommas(shownPrice, 6) : '';
+                displayVal.textContent = shownPrice > 0 ? `${fm(shownPrice, true)} ${r.quote}` : '--';
+
+                if (r.P_entry > 0 && shownPrice > 0) {
+                    const pPct = s.side === 'Short'
+                        ? ((r.P_entry - shownPrice) / r.P_entry) * 100
+                        : ((shownPrice - r.P_entry) / r.P_entry) * 100;
+                    pctBadge.textContent = `${pPct >= 0 ? '+' : ''}${pPct.toFixed(2)}%`;
+                    pctBadge.className = pPct >= 0
+                        ? 'text-[10px] font-bold num-ltr px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400'
+                        : 'text-[10px] font-bold num-ltr px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400';
+                } else {
+                    pctBadge.textContent = '--';
+                    pctBadge.className = 'text-[10px] font-bold num-ltr px-1.5 py-0.5 rounded surface-badge t-subtle';
+                }
+
+                // Dynamic Liquidation Price & Commitment Ratio
+                if (r.dynamicLiqPrice !== null && r.dynamicLiqPrice > 0) {
+                    liqLabel.textContent = `${fm(r.dynamicLiqPrice, true)} ${r.quote}`;
+                    liqNote.textContent = r.liqModeNote;
+                } else {
+                    liqLabel.textContent = '--';
+                    liqNote.textContent = '';
+                }
+
+                if (r.dynamicRatio !== null && Number.isFinite(r.dynamicRatio)) {
+                    ratioLabel.textContent = r.dynamicRatio.toFixed(3);
+                    if (r.dynamicRatio <= 1.05) {
+                        ratioLabel.className = 'num-ltr px-2 py-0.5 rounded-md border bg-rose-500/20 border-rose-500/40 text-rose-400';
+                    } else if (r.dynamicRatio <= 1.3) {
+                        ratioLabel.className = 'num-ltr px-2 py-0.5 rounded-md border bg-amber-500/20 border-amber-500/40 text-amber-400';
+                    } else {
+                        ratioLabel.className = 'num-ltr px-2 py-0.5 rounded-md border bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
+                    }
+                } else {
+                    ratioLabel.textContent = '--';
+                    ratioLabel.className = 'num-ltr px-2 py-0.5 rounded-md border surface-badge t-subtle';
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
